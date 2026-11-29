@@ -26,7 +26,7 @@ const toFetchError = (e: Error): never => {
     throw new TimeoutError();
   }
 
-  throw new NetworkError(e.message, e);
+  throw new NetworkError(e.message);
 };
 
 /**

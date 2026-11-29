@@ -261,8 +261,7 @@ describe('oauthToken', () => {
   });
 
   it('throws a NetworkError when the network is down', async () => {
-    const fetchError = new Error('Failed to fetch');
-    mockFetch.mockReturnValue(Promise.reject(fetchError));
+    mockFetch.mockReturnValue(Promise.reject(new Error('Failed to fetch')));
 
     const result = oauthToken({
       baseUrl: 'https://test.com',
@@ -274,12 +273,11 @@ describe('oauthToken', () => {
     });
 
     await expect(result).rejects.toBeInstanceOf(NetworkError);
-    await expect(result).rejects.not.toBeInstanceOf(GenericError);
+    await expect(result).rejects.toBeInstanceOf(GenericError);
     await expect(result).rejects.toMatchObject({
-      name: 'NetworkError',
+      error: 'network_error',
       message: 'Failed to fetch'
     });
-    expect((await result.catch(e => e)).cause).toBe(fetchError);
   });
 
   it('surfaces a timeout error when the fetch continuously times out', async () => {

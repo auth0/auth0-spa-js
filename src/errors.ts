@@ -235,19 +235,15 @@ export class UseDpopNonceError extends GenericError {
 /**
  * Thrown when a request to the token endpoint fails, for example because the
  * device is offline or a browser extension blocks it. The request is retried
- * before this is thrown. The `message` is kept from the underlying failure
- * (e.g. the browser's `Failed to fetch`), and the original error is available
- * as `cause`. If the request times out, `TimeoutError` is thrown instead.
+ * before this is thrown. The `error` is `network_error`, and the `message` is
+ * kept from the underlying failure (e.g. the browser's `Failed to fetch`). If
+ * the request times out, `TimeoutError` is thrown instead.
  *
  * @category Errors
  */
-export class NetworkError extends Error {
-  public readonly cause?: unknown;
-
-  constructor(message: string, cause?: unknown) {
-    super(message);
-    this.name = 'NetworkError';
-    this.cause = cause;
+export class NetworkError extends GenericError {
+  constructor(message: string) {
+    super('network_error', message);
     Object.setPrototypeOf(this, NetworkError.prototype);
   }
 }
