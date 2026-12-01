@@ -1,6 +1,8 @@
 ## Environment
 
-- Node >= 12.x
+- Node ^20.19.0 || >=22.12.0
+
+  The docs build (`npm run docs`) needs this range. TypeDoc 0.28 is ESM-only, and `scripts/typedoc-plugin.js` loads it with `require()`, which Node supports by default only from 20.19 / 22.12.
 
 ## Building
 

@@ -9,6 +9,7 @@ export type ResponseHeaders =
 
 /**
  * @category Tokens & Users
+ * @interface
  */
 export type CustomFetchMinimalOutput = {
   status: number;
@@ -33,6 +34,7 @@ enum TokenType {
 
 /**
  * @category Tokens & Users
+ * @interface
  */
 export type FetcherConfig<TOutput extends CustomFetchMinimalOutput> = {
   getAccessToken?: AccessTokenFactory;
