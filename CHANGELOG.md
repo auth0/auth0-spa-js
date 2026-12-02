@@ -6,6 +6,8 @@
 **Added**
 - feat: add NetworkError for failed token requests [\#1852](https://github.com/auth0/auth0-spa-js/pull/1852) ([yogeshchoudhary147](https://github.com/yogeshchoudhary147))
 
+**Note:** token request timeouts now throw `TimeoutError` with the message `Timeout`. `NetworkError` and `TimeoutError` both extend `GenericError`, so catch-all `instanceof GenericError` checks now match them.
+
 ## [v2.30.0](https://github.com/auth0/auth0-spa-js/tree/v2.30.0) (2026-10-29)
 [Full Changelog](https://github.com/auth0/auth0-spa-js/compare/v2.29.0...v2.30.0)
 
