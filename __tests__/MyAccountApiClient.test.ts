@@ -253,6 +253,33 @@ describe('MyAccountApiClient', () => {
         { scope: ['delete:me:authentication_methods'] }
       );
     });
+
+    it('deletes a password authentication method', async () => {
+      mockFetcher.fetchWithAuth = jest.fn().mockResolvedValue({ ok: true, status: 204 });
+
+      await expect(api.deleteAuthenticationMethod('password|pwd_a1b2c3d4e5f6')).resolves.toBeUndefined();
+
+      expect(mockFetcher.fetchWithAuth).toHaveBeenCalledWith(
+        `${apiBase}v1/authentication-methods/password%7Cpwd_a1b2c3d4e5f6`,
+        { method: 'DELETE' },
+        { scope: ['delete:me:authentication_methods'] }
+      );
+    });
+
+    it('throws MyAccountApiError when the password is the last primary method', async () => {
+      mockFetcher.fetchWithAuth = jest.fn().mockResolvedValue({
+        ok: false,
+        text: jest.fn().mockResolvedValue(JSON.stringify({
+          type: 'https://auth0.com/api-errors/A0E-400-0001', status: 400, title: 'Bad Request', detail: 'Cannot delete last primary authentication method'
+        }))
+      });
+
+      await expect(api.deleteAuthenticationMethod('password|pwd_a1b2c3d4e5f6')).rejects.toMatchObject({
+        name: 'MyAccountApiError',
+        status: 400,
+        detail: 'Cannot delete last primary authentication method'
+      });
+    });
   });
 
   describe('updateAuthenticationMethod', () => {
@@ -409,6 +436,60 @@ describe('MyAccountApiClient', () => {
       });
 
       await expect(api.enrollmentChallenge({ type: 'phone', phone_number: 'bad' })).rejects.toThrow(MyAccountApiError);
+    });
+
+    it('returns the password policy and sets type, id and location for a password challenge', async () => {
+      const policy = {
+        complexity: {
+          min_length: 8,
+          character_types: ['lowercase', 'uppercase', 'number', 'special'],
+          character_type_rule: 'all',
+          identical_characters: 'block',
+          sequential_characters: 'block',
+          max_length_exceeded: 'error'
+        },
+        profile_data: { active: true, blocked_fields: ['name', 'email'] },
+        history: { active: true, size: 5 },
+        dictionary: { active: true, default: 'en_10k' }
+      };
+      mockFetcher.fetchWithAuth = jest.fn().mockResolvedValue({
+        ok: true,
+        headers: { get: jest.fn().mockReturnValue('https://api.example.com/me/v1/authentication-methods/password%7Cnew') },
+        // The API response has no `type` field.
+        text: jest.fn().mockResolvedValue(JSON.stringify({ id: 'password|new', policy, auth_session: 'session-abc' }))
+      });
+
+      const result = await api.enrollmentChallenge({ type: 'password', connection: 'Username-Password-Authentication', identity_user_id: 'auth0|64e6abc' });
+
+      expect(mockFetcher.fetchWithAuth).toHaveBeenCalledWith(
+        `${apiBase}v1/authentication-methods`,
+        expect.objectContaining({
+          body: JSON.stringify({ type: 'password', connection: 'Username-Password-Authentication', identity_user_id: 'auth0|64e6abc' })
+        }),
+        { scope: ['create:me:authentication_methods'] }
+      );
+      expect(result).toEqual({
+        type: 'password',
+        id: 'password|new',
+        location: 'https://api.example.com/me/v1/authentication-methods/password%7Cnew',
+        auth_session: 'session-abc',
+        policy
+      });
+    });
+
+    it('throws MyAccountApiError when self-service password changes are disabled', async () => {
+      mockFetcher.fetchWithAuth = jest.fn().mockResolvedValue({
+        ok: false,
+        text: jest.fn().mockResolvedValue(JSON.stringify({
+          type: 'https://auth0.com/api-errors/A0E-400-0001', status: 400, title: 'Bad Request', detail: 'Self service password updating is disabled'
+        }))
+      });
+
+      await expect(api.enrollmentChallenge({ type: 'password' })).rejects.toMatchObject({
+        name: 'MyAccountApiError',
+        status: 400,
+        detail: 'Self service password updating is disabled'
+      });
     });
   });
 
@@ -685,6 +766,51 @@ describe('MyAccountApiClient', () => {
         }),
         { scope: ['create:me:authentication_methods'] }
       );
+    });
+
+    it('resolves with the password authentication method on password verify', async () => {
+      const passwordMethod = {
+        id: 'password|pwd_a1b2c3d4e5f6',
+        type: 'password',
+        identity_user_id: 'auth0|64e6abc',
+        last_password_reset: '2026-05-11T14:30:00.000Z',
+        created_at: '2025-01-15T10:00:00.000Z',
+        usage: ['primary']
+      };
+      mockFetcher.fetchWithAuth = jest.fn().mockResolvedValue({
+        ok: true,
+        text: jest.fn().mockResolvedValue(JSON.stringify(passwordMethod))
+      });
+
+      const result = await api.enrollmentVerify({ type: 'password', location: 'https://api.example.com/me/v1/authentication-methods/password%7Cnew', auth_session: 'session-abc', new_password: 'SecretPassword123!' });
+
+      expect(mockFetcher.fetchWithAuth).toHaveBeenCalledWith(
+        'https://api.example.com/me/v1/authentication-methods/password%7Cnew/verify',
+        expect.anything(),
+        { scope: ['create:me:authentication_methods'] }
+      );
+      expect(result).toEqual(passwordMethod);
+    });
+
+    it.each([
+      'Password is too weak',
+      'Password is too common',
+      'Password has previously been used',
+      'Password contains user information',
+      'Invalid auth_session'
+    ])('throws MyAccountApiError with detail "%s" when password verify is rejected', async detail => {
+      mockFetcher.fetchWithAuth = jest.fn().mockResolvedValue({
+        ok: false,
+        text: jest.fn().mockResolvedValue(JSON.stringify({
+          type: 'https://auth0.com/api-errors/A0E-400-0001', status: 400, title: 'Bad Request', detail
+        }))
+      });
+
+      await expect(api.enrollmentVerify({ type: 'password', location: 'https://api.example.com/me/v1/authentication-methods/password%7Cnew', auth_session: 'session-abc', new_password: 'weak' })).rejects.toMatchObject({
+        name: 'MyAccountApiError',
+        status: 400,
+        detail
+      });
     });
 
     it('rethrows non-MyAccountApiError errors', async () => {
