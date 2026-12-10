@@ -96,6 +96,10 @@ export interface AuthorizationParams {
    */
   login_hint?: string;
 
+  /**
+   * The authentication context class reference values you request, separated by spaces,
+   * in order of preference.
+   */
   acr_values?: string;
 
   /**
@@ -207,6 +211,10 @@ export interface AuthorizationParams {
  * @category Configuration
  */
 export interface ClientAuthorizationParams extends Omit<AuthorizationParams, 'scope'> {
+  /**
+   * The scopes to request. Either a string of scopes separated by spaces, or an object
+   * that maps an audience to its scopes.
+   */
   scope?: string | Record<string, string>
 };
 
@@ -1052,43 +1060,81 @@ export interface ActClaim {
  * @category Tokens & Users
  */
 export interface IdToken {
+  /** The encoded ID token, as a JWT string. */
   __raw: string;
+  /** The full name of the user. */
   name?: string;
+  /** The given name, first name or forename of the user. */
   given_name?: string;
+  /** The family name, last name or surname of the user. */
   family_name?: string;
+  /** The middle name of the user. */
   middle_name?: string;
+  /** The casual name of the user. */
   nickname?: string;
+  /** The shorthand name the user wants to be referred to by, such as a username. */
   preferred_username?: string;
+  /** The URL of the profile page of the user. */
   profile?: string;
+  /** The URL of the profile picture of the user. */
   picture?: string;
+  /** The URL of the website or blog of the user. */
   website?: string;
+  /** The preferred email address of the user. */
   email?: string;
+  /** Whether the email address of the user has been verified. */
   email_verified?: boolean;
+  /** The gender of the user. */
   gender?: string;
+  /** The birthday of the user. */
   birthdate?: string;
+  /** The time zone of the user, for example `Europe/Paris`. */
   zoneinfo?: string;
+  /** The locale of the user, for example `en-US`. */
   locale?: string;
+  /** The preferred phone number of the user. */
   phone_number?: string;
+  /** Whether the phone number of the user has been verified. */
   phone_number_verified?: boolean;
+  /** The preferred postal address of the user. */
   address?: string;
+  /** The time the profile of the user was last updated. */
   updated_at?: string;
+  /** The issuer of the token: the URL of your Auth0 tenant. */
   iss?: string;
+  /** The audience of the token: the client ID of your application. */
   aud?: string;
+  /** The time the token expires, in seconds since the Unix epoch. */
   exp?: number;
+  /** The time before which the token must not be accepted, in seconds since the Unix epoch. */
   nbf?: number;
+  /** The time the token was issued, in seconds since the Unix epoch. */
   iat?: number;
+  /** The unique identifier of the token. */
   jti?: string;
+  /** The authorized party: the client ID the token was issued to. */
   azp?: string;
+  /** The value sent in the authorization request, used to prevent replay attacks. */
   nonce?: string;
+  /** The time the user last authenticated. */
   auth_time?: string;
+  /** The hash of the access token that was issued with this ID token. */
   at_hash?: string;
+  /** The hash of the authorization code that was issued with this ID token. */
   c_hash?: string;
+  /** The authentication context class reference: the level of assurance of the authentication. */
   acr?: string;
+  /** The authentication methods references: the methods used to authenticate the user. */
   amr?: string[];
+  /** The public key used to check the signature of the ID token. */
   sub_jwk?: string;
+  /** The confirmation claim: binds the token to a key, such as a DPoP key. */
   cnf?: string;
+  /** The identifier of the session of the user. */
   sid?: string;
+  /** The ID of the organization the user logged in with. */
   org_id?: string;
+  /** The name of the organization the user logged in with. */
   org_name?: string;
   /**
    * IPSIE session expiry ceiling (Unix timestamp in seconds).
@@ -1114,26 +1160,50 @@ export interface IdToken {
  * @category Tokens & Users
  */
 export class User {
+  /** The full name of the user. */
   name?: string;
+  /** The given name, first name or forename of the user. */
   given_name?: string;
+  /** The family name, last name or surname of the user. */
   family_name?: string;
+  /** The middle name of the user. */
   middle_name?: string;
+  /** The casual name of the user. */
   nickname?: string;
+  /** The shorthand name the user wants to be referred to by, such as a username. */
   preferred_username?: string;
+  /** The URL of the profile page of the user. */
   profile?: string;
+  /** The URL of the profile picture of the user. */
   picture?: string;
+  /** The URL of the website or blog of the user. */
   website?: string;
+  /** The preferred email address of the user. */
   email?: string;
+  /** Whether the email address of the user has been verified. */
   email_verified?: boolean;
+  /** The gender of the user. */
   gender?: string;
+  /** The birthday of the user. */
   birthdate?: string;
+  /** The time zone of the user, for example `Europe/Paris`. */
   zoneinfo?: string;
+  /** The locale of the user, for example `en-US`. */
   locale?: string;
+  /** The preferred phone number of the user. */
   phone_number?: string;
+  /** Whether the phone number of the user has been verified. */
   phone_number_verified?: boolean;
+  /** The preferred postal address of the user. */
   address?: string;
+  /** The time the profile of the user was last updated. */
   updated_at?: string;
+  /** The subject: the unique identifier of the user. */
   sub?: string;
+  /**
+   * The actor claim: the party that has been delegated authority to act on behalf of the user.
+   * Set via Auth0 Actions using the `setActor` command.
+   */
   act?: ActClaim;
   [key: string]: any;
 }

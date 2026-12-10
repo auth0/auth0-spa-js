@@ -169,6 +169,10 @@ export class Auth0Client {
   /**
    * @category Sub-clients
    */
+  /**
+   * The client for the My Account API, which lets the logged-in user manage their own
+   * authentication methods and connected accounts.
+   */
   public readonly myAccount: MyAccountApiClient;
 
   /**

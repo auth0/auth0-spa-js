@@ -5,6 +5,7 @@ import { Cacheable, ICache, MaybePromise } from './shared';
  * It is the cache used when `cacheLocation` is `memory`. The cache itself is on `enclosedCache`.
  */
 export class InMemoryCache {
+  /** The cache object, with `set`, `get`, `remove` and `allKeys`. */
   public enclosedCache: ICache = (function () {
     let cache: Record<string, unknown> = {};
 

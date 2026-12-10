@@ -160,6 +160,7 @@ interface WebAuthnAuthenticationMethodBase
  * A passkey that the user enrolled.
  */
 export interface PasskeyAuthenticationMethod extends AuthenticationMethodBase {
+  /** The type of authentication method, always `passkey`. */
   type: 'passkey';
   /** The ID of the credential. */
   key_id: string;
@@ -190,6 +191,7 @@ export interface PasskeyAuthenticationMethod extends AuthenticationMethodBase {
  */
 export interface WebAuthnPlatformAuthenticationMethod
   extends WebAuthnAuthenticationMethodBase {
+  /** The type of authentication method, always `webauthn-platform`. */
   type: 'webauthn-platform';
 }
 
@@ -198,6 +200,7 @@ export interface WebAuthnPlatformAuthenticationMethod
  */
 export interface WebAuthnRoamingAuthenticationMethod
   extends WebAuthnAuthenticationMethodBase {
+  /** The type of authentication method, always `webauthn-roaming`. */
   type: 'webauthn-roaming';
 }
 
@@ -206,6 +209,7 @@ export interface WebAuthnRoamingAuthenticationMethod
  */
 export interface PhoneAuthenticationMethod
   extends AuthenticationMethodWithMetadata {
+  /** The type of authentication method, always `phone`. */
   type: 'phone';
   /** The phone number that verification codes are sent to. */
   phone_number: string;
@@ -218,6 +222,7 @@ export interface PhoneAuthenticationMethod
  */
 export interface EmailAuthenticationMethod
   extends AuthenticationMethodWithMetadata {
+  /** The type of authentication method, always `email`. */
   type: 'email';
   /** The email address that verification messages are sent to. */
   email: string;
@@ -227,6 +232,7 @@ export interface EmailAuthenticationMethod
  * The user's password.
  */
 export interface PasswordAuthenticationMethod extends AuthenticationMethodBase {
+  /** The type of authentication method, always `password`. */
   type: 'password';
   /** The ID of the user identity linked with the authentication method. */
   identity_user_id: string;
@@ -239,6 +245,7 @@ export interface PasswordAuthenticationMethod extends AuthenticationMethodBase {
  */
 export interface TotpAuthenticationMethod
   extends AuthenticationMethodWithMetadata {
+  /** The type of authentication method, always `totp`. */
   type: 'totp';
 }
 
@@ -247,6 +254,7 @@ export interface TotpAuthenticationMethod
  */
 export interface PushNotificationAuthenticationMethod
   extends AuthenticationMethodWithMetadata {
+  /** The type of authentication method, always `push-notification`. */
   type: 'push-notification';
 }
 
@@ -257,6 +265,7 @@ export interface PushNotificationAuthenticationMethod
  */
 export interface RecoveryCodeAuthenticationMethod
   extends Omit<AuthenticationMethodWithMetadata, 'name'> {
+  /** The type of authentication method, always `recovery-code`. */
   type: 'recovery-code';
 }
 
@@ -290,6 +299,7 @@ export interface UpdateAuthenticationMethodRequest {
  * The options to start enrolling a passkey.
  */
 export interface PasskeyEnrollmentChallengeOptions {
+  /** The type of authentication method, always `passkey`. */
   type: 'passkey';
   /** The name of the database connection. */
   connection?: string;
@@ -301,6 +311,7 @@ export interface PasskeyEnrollmentChallengeOptions {
  * The options to start enrolling a phone number.
  */
 export interface PhoneEnrollmentChallengeOptions {
+  /** The type of authentication method, always `phone`. */
   type: 'phone';
   /** The phone number to send verification codes to. */
   phone_number: string;
@@ -312,6 +323,7 @@ export interface PhoneEnrollmentChallengeOptions {
  * The options to start enrolling an email address.
  */
 export interface EmailEnrollmentChallengeOptions {
+  /** The type of authentication method, always `email`. */
   type: 'email';
   /** The email address to send one-time codes to. */
   email: string;
@@ -321,6 +333,7 @@ export interface EmailEnrollmentChallengeOptions {
  * The options to start enrolling a TOTP authenticator app.
  */
 export interface TotpEnrollmentChallengeOptions {
+  /** The type of authentication method, always `totp`. */
   type: 'totp';
 }
 
@@ -328,6 +341,7 @@ export interface TotpEnrollmentChallengeOptions {
  * The options to start enrolling a push notification authenticator.
  */
 export interface PushNotificationEnrollmentChallengeOptions {
+  /** The type of authentication method, always `push-notification`. */
   type: 'push-notification';
 }
 
@@ -335,6 +349,7 @@ export interface PushNotificationEnrollmentChallengeOptions {
  * The options to start enrolling a recovery code.
  */
 export interface RecoveryCodeEnrollmentChallengeOptions {
+  /** The type of authentication method, always `recovery-code`. */
   type: 'recovery-code';
 }
 
@@ -342,6 +357,7 @@ export interface RecoveryCodeEnrollmentChallengeOptions {
  * The options to start setting a password.
  */
 export interface PasswordEnrollmentChallengeOptions {
+  /** The type of authentication method, always `password`. */
   type: 'password';
   /** The name of the database connection. */
   connection?: string;
@@ -377,6 +393,7 @@ interface EnrollmentChallengeBaseResponse {
  */
 export interface PasskeyEnrollmentChallengeResponse
   extends EnrollmentChallengeBaseResponse {
+  /** The type of authentication method, always `passkey`. */
   type: 'passkey';
   /** The options to pass to the browser to create the passkey. */
   authn_params_public_key: PasskeyCreationOptions;
@@ -387,6 +404,7 @@ export interface PasskeyEnrollmentChallengeResponse
  */
 export interface PhoneEnrollmentChallengeResponse
   extends EnrollmentChallengeBaseResponse {
+  /** The type of authentication method, always `phone`. */
   type: 'phone';
 }
 
@@ -395,6 +413,7 @@ export interface PhoneEnrollmentChallengeResponse
  */
 export interface EmailEnrollmentChallengeResponse
   extends EnrollmentChallengeBaseResponse {
+  /** The type of authentication method, always `email`. */
   type: 'email';
 }
 
@@ -403,6 +422,7 @@ export interface EmailEnrollmentChallengeResponse
  */
 export interface TotpEnrollmentChallengeResponse
   extends EnrollmentChallengeBaseResponse {
+  /** The type of authentication method, always `totp`. */
   type: 'totp';
   /** The URI for the QR code to be scanned by the authenticator app. */
   barcode_uri: string;
@@ -415,6 +435,7 @@ export interface TotpEnrollmentChallengeResponse
  */
 export interface PushNotificationEnrollmentChallengeResponse
   extends EnrollmentChallengeBaseResponse {
+  /** The type of authentication method, always `push-notification`. */
   type: 'push-notification';
   /** The URI for the QR code to be scanned by the authenticator app. */
   barcode_uri: string;
@@ -427,6 +448,7 @@ export interface PushNotificationEnrollmentChallengeResponse
  */
 export interface RecoveryCodeEnrollmentChallengeResponse
   extends EnrollmentChallengeBaseResponse {
+  /** The type of authentication method, always `recovery-code`. */
   type: 'recovery-code';
   /** The recovery code value. */
   recovery_code: string;
@@ -479,6 +501,7 @@ export interface PasswordPolicy {
  */
 export interface PasswordEnrollmentChallengeResponse
   extends EnrollmentChallengeBaseResponse {
+  /** The type of authentication method, always `password`. */
   type: 'password';
   /** The password policy of the connection. */
   policy: PasswordPolicy;
@@ -502,8 +525,11 @@ export type EnrollmentChallengeResponse =
  * This API is currently in [Beta](https://auth0.com/docs/troubleshoot/product-lifecycle/product-release-stages#beta) and might change before General Availability.
  */
 export interface ProfileFieldPolicy {
+  /** Whether the field can only be read, or also written. */
   access: 'read_only' | 'read_write';
+  /** Where the value of the field comes from: the user, the identity provider or the system. */
   source: 'user' | 'idp' | 'system';
+  /** Why the field has this access, when there is a reason to give. */
   reason?: string;
 }
 
@@ -537,6 +563,7 @@ export interface UserProfile {
   phone_verified?: boolean;
   /** Read-only. The username of the user. */
   username?: string;
+  /** The access policy of each profile field: whether it can be read or written, and where it comes from. */
   profile_policy?: Record<string, ProfileFieldPolicy>;
 }
 
@@ -544,7 +571,9 @@ export interface UserProfile {
  * This API is currently in [Beta](https://auth0.com/docs/troubleshoot/product-lifecycle/product-release-stages#beta) and might change before General Availability.
  */
 export interface GetUserProfileOptions {
+  /** The profile fields to include or exclude. */
   fields?: string[];
+  /** Whether `fields` are the fields to include (`true`) or to exclude (`false`). */
   includeFields?: boolean;
 }
 
@@ -578,6 +607,7 @@ interface EnrollmentVerifyBaseOptions {
  */
 export interface PasskeyEnrollmentVerifyOptions
   extends EnrollmentVerifyBaseOptions {
+  /** The type of authentication method, always `passkey`. */
   type: 'passkey';
   /** The credential created by the browser. */
   authn_response: PasskeyCredentialResponse;
@@ -588,6 +618,7 @@ export interface PasskeyEnrollmentVerifyOptions
  */
 export interface PhoneEnrollmentVerifyOptions
   extends EnrollmentVerifyBaseOptions {
+  /** The type of authentication method, always `phone`. */
   type: 'phone';
   /** The one-time code sent to the phone number. */
   otp_code: string;
@@ -598,6 +629,7 @@ export interface PhoneEnrollmentVerifyOptions
  */
 export interface EmailEnrollmentVerifyOptions
   extends EnrollmentVerifyBaseOptions {
+  /** The type of authentication method, always `email`. */
   type: 'email';
   /** The one-time code sent to the email address. */
   otp_code: string;
@@ -608,6 +640,7 @@ export interface EmailEnrollmentVerifyOptions
  */
 export interface TotpEnrollmentVerifyOptions
   extends EnrollmentVerifyBaseOptions {
+  /** The type of authentication method, always `totp`. */
   type: 'totp';
   /** The one-time code from the authenticator app. */
   otp_code: string;
@@ -618,6 +651,7 @@ export interface TotpEnrollmentVerifyOptions
  */
 export interface PushNotificationEnrollmentVerifyOptions
   extends EnrollmentVerifyBaseOptions {
+  /** The type of authentication method, always `push-notification`. */
   type: 'push-notification';
 }
 
@@ -626,6 +660,7 @@ export interface PushNotificationEnrollmentVerifyOptions
  */
 export interface RecoveryCodeEnrollmentVerifyOptions
   extends EnrollmentVerifyBaseOptions {
+  /** The type of authentication method, always `recovery-code`. */
   type: 'recovery-code';
 }
 
@@ -634,6 +669,7 @@ export interface RecoveryCodeEnrollmentVerifyOptions
  */
 export interface PasswordEnrollmentVerifyOptions
   extends EnrollmentVerifyBaseOptions {
+  /** The type of authentication method, always `password`. */
   type: 'password';
   /** The new password to set for the user. */
   new_password: string;

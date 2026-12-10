@@ -8,11 +8,15 @@ export type ResponseHeaders =
   | { get(name: string): string | null | undefined };
 
 /**
+ * The least a custom fetch implementation must return: the status and the headers of the response.
+ *
  * @category Tokens & Users
  * @interface
  */
 export type CustomFetchMinimalOutput = {
+  /** The HTTP status code of the response. */
   status: number;
+  /** The headers of the response. */
   headers: ResponseHeaders;
 };
 
@@ -36,10 +40,17 @@ enum TokenType {
  * @category Tokens & Users
  * @interface
  */
+/**
+ * The settings of a `Fetcher`, passed to `createFetcher`.
+ */
 export type FetcherConfig<TOutput extends CustomFetchMinimalOutput> = {
+  /** A function that returns the access token to send. By default the client gets it with `getTokenSilently`. */
   getAccessToken?: AccessTokenFactory;
+  /** The base URL that relative request URLs are resolved against. */
   baseUrl?: string;
+  /** The `fetch` implementation to use. By default the global `fetch`. */
   fetch?: CustomFetchImpl<TOutput>;
+  /** The identifier of the DPoP nonce to use, to keep it apart from the nonce used for Auth0. */
   dpopNonceId?: string;
 };
 

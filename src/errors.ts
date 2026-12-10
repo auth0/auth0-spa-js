@@ -54,7 +54,11 @@ export class GenericError extends Error {
  * @category Errors
  */
 export class InvalidConfigurationError extends GenericError {
-  constructor(message: string, public suggestion: string) {
+  constructor(
+    message: string,
+    /** A suggestion for how to fix the configuration. */
+    public suggestion: string
+  ) {
     super('invalid_configuration', `${message} ${suggestion}`);
     Object.setPrototypeOf(this, InvalidConfigurationError.prototype);
   }
@@ -70,7 +74,9 @@ export class AuthenticationError extends GenericError {
   constructor(
     error: string,
     error_description: string,
+    /** The `state` value from the callback URL. */
     public state: string,
+    /** The application state saved when the redirect started, if any. */
     public appState: any = null
   ) {
     super(error, error_description);
@@ -89,8 +95,11 @@ export class ConnectError extends GenericError {
   constructor(
     error: string,
     error_description: string,
+    /** The name of the connection that was being connected. */
     public connection: string,
+    /** The `state` value from the callback URL. */
     public state: string,
+    /** The application state saved when the redirect started, if any. */
     public appState: any = null
   ) {
     super(error, error_description);
@@ -119,7 +128,10 @@ export class TimeoutError extends GenericError {
  * @category Errors
  */
 export class PopupTimeoutError extends TimeoutError {
-  constructor(public popup: Window) {
+  constructor(
+    /** The popup window. */
+    public popup: Window
+  ) {
     super();
     //https://github.com/Microsoft/TypeScript-wiki/blob/master/Breaking-Changes.md#extending-built-ins-like-error-array-and-map-may-no-longer-work
     Object.setPrototypeOf(this, PopupTimeoutError.prototype);
@@ -132,7 +144,10 @@ export class PopupTimeoutError extends TimeoutError {
  * @category Errors
  */
 export class PopupCancelledError extends GenericError {
-  constructor(public popup: Window) {
+  constructor(
+    /** The popup window. */
+    public popup: Window
+  ) {
     super('cancelled', 'Popup closed');
     //https://github.com/Microsoft/TypeScript-wiki/blob/master/Breaking-Changes.md#extending-built-ins-like-error-array-and-map-may-no-longer-work
     Object.setPrototypeOf(this, PopupCancelledError.prototype);
@@ -161,7 +176,9 @@ export class MfaRequiredError extends GenericError {
   constructor(
     error: string,
     error_description: string,
+    /** The token to use to continue the MFA flow. */
     public mfa_token: string,
+    /** The factors the user must enroll in or complete a challenge for. */
     public mfa_requirements: MfaRequirements
   ) {
     super(error, error_description);
@@ -180,7 +197,10 @@ export class MfaRequiredError extends GenericError {
  * @category Errors
  */
 export class PasskeyVerificationRequiredError extends GenericError {
-  constructor(public readonly verificationRequired: Array<'email' | 'phone'>) {
+  constructor(
+    /** The identifiers, email or phone, that need a verification code. */
+    public readonly verificationRequired: Array<'email' | 'phone'>
+  ) {
     super(
       'verification_required',
       'Identifier verification is required before passkey creation. ' +
@@ -197,7 +217,12 @@ export class PasskeyVerificationRequiredError extends GenericError {
  * @category Errors
  */
 export class MissingRefreshTokenError extends GenericError {
-  constructor(public audience: string, public scope: string) {
+  constructor(
+    /** The audience the refresh token was needed for. */
+    public audience: string,
+    /** The scope the refresh token was needed for. */
+    public scope: string
+  ) {
     super(
       'missing_refresh_token',
       `Missing Refresh Token (audience: '${valueOrEmptyString(audience, [
@@ -214,7 +239,12 @@ export class MissingRefreshTokenError extends GenericError {
  * @category Errors
  */
 export class MissingScopesError extends GenericError {
-  constructor(public audience: string, public scope: string) {
+  constructor(
+    /** The audience of the refreshed token. */
+    public audience: string,
+    /** The scopes that are missing after the refresh. */
+    public scope: string
+  ) {
     super(
       'missing_scopes',
       `Missing requested scopes after refresh (audience: '${valueOrEmptyString(audience, [
@@ -231,7 +261,10 @@ export class MissingScopesError extends GenericError {
  * @category Errors
  */
 export class UseDpopNonceError extends GenericError {
-  constructor(public newDpopNonce: string | undefined) {
+  constructor(
+    /** The new nonce sent by the server, if it sent one. */
+    public newDpopNonce: string | undefined
+  ) {
     super('use_dpop_nonce', 'Server rejected DPoP proof: wrong nonce');
 
     Object.setPrototypeOf(this, UseDpopNonceError.prototype);

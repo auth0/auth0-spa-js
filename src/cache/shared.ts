@@ -9,8 +9,11 @@ export const CACHE_KEY_ID_TOKEN_SUFFIX = '@@user@@';
  * @interface
  */
 export type CacheKeyData = {
+  /** The audience of the token. */
   audience?: string;
+  /** The scope of the token. */
   scope?: string;
+  /** The client ID the token was issued to. */
   clientId: string;
 };
 
@@ -19,13 +22,18 @@ export type CacheKeyData = {
  * audience and scope. Use `toKey` to get the string form passed to a custom `ICache`.
  */
 export class CacheKey {
+  /** The client ID the token was issued to. */
   public clientId: string;
+  /** The scope of the token. */
   public scope?: string;
+  /** The audience of the token. */
   public audience?: string;
 
   constructor(
     data: CacheKeyData,
+    /** The prefix of the key. Defaults to the prefix the SDK uses for its cache entries. */
     public prefix: string = CACHE_KEY_PREFIX,
+    /** An optional suffix that tells entries of the same client apart, such as the one for the ID token. */
     public suffix?: string
   ) {
     this.clientId = data.clientId;
@@ -74,7 +82,9 @@ export class CacheKey {
  * The decoded ID token: its claims and the user derived from them.
  */
 export interface DecodedToken {
+  /** The claims of the ID token. */
   claims: IdToken;
+  /** The user built from the claims. */
   user: User;
 }
 
@@ -89,15 +99,25 @@ export interface IdTokenEntry {
  * @interface
  */
 export type CacheEntry = {
+  /** The ID token, if one was issued. */
   id_token?: string;
+  /** The type of the access token, such as `Bearer` or `DPoP`. */
   token_type?: string;
+  /** The access token. */
   access_token: string;
+  /** The lifetime of the access token, in seconds. */
   expires_in: number;
+  /** The decoded ID token, if there is one. */
   decodedToken?: DecodedToken;
+  /** The audience the access token is for. */
   audience: string;
+  /** The scope the access token was requested with. */
   scope: string;
+  /** The client ID the tokens were issued to. */
   client_id: string;
+  /** The refresh token, if one was issued. */
   refresh_token?: string;
+  /** The scope that Auth0 granted, as returned by the token endpoint. */
   oauthTokenScope?: string;
 };
 
@@ -107,7 +127,9 @@ export type CacheEntry = {
  * @interface
  */
 export type WrappedCacheEntry = {
+  /** The cache entry. */
   body: Partial<CacheEntry>;
+  /** The time the entry expires, in seconds since the Unix epoch. */
   expiresAt: number;
 };
 
@@ -117,6 +139,7 @@ export type WrappedCacheEntry = {
  * @interface
  */
 export type KeyManifestEntry = {
+  /** The cache keys the SDK has stored. */
   keys: string[];
 };
 

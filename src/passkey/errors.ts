@@ -8,8 +8,11 @@ export {
  * The error response behind a failed passkey request: an error code and its description.
  */
 export interface PasskeyErrorResponse {
+  /** The error code. */
   error: string;
+  /** A description of the error. */
   error_description: string;
+  /** A message about the error, when there is one. */
   message?: string;
 }
 
