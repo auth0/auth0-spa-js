@@ -30,6 +30,12 @@ export class GenericError extends Error {
     Object.setPrototypeOf(this, GenericError.prototype);
   }
 
+  /**
+   * Creates a `GenericError` from an error response payload.
+   *
+   * @param payload - The error response, with its `error` code and `error_description`.
+   * @returns A new `GenericError` for the payload.
+   */
   static fromPayload({
     error,
     error_description

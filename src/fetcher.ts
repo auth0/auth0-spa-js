@@ -267,6 +267,18 @@ export class Fetcher<TOutput extends CustomFetchMinimalOutput> {
     return this.handleResponse(response, callbacks);
   }
 
+  /**
+   * Calls `fetch` with an access token attached to the request. It is a drop-in
+   * replacement for `fetch()`. When DPoP is enabled it also adds the DPoP proof
+   * and, if the server answers with a `use_dpop_nonce` error, stores the new
+   * nonce and retries the request once.
+   *
+   * @param info - The URL or `Request` to fetch. A relative URL is resolved against the `baseUrl` of the fetcher.
+   * @param init - The standard `fetch` options for the request.
+   * @param authParams - The `scope` and `audience` to request the access token for.
+   * @returns The response from the underlying `fetch` implementation.
+   * @throws {UseDpopNonceError} If the server rejects the request for a missing or stale DPoP nonce and the retry does not fix it.
+   */
   public fetchWithAuth(
     info: RequestInfo | URL,
     init?: RequestInit,

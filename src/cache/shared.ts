@@ -101,9 +101,39 @@ export type Cacheable = WrappedCacheEntry | KeyManifestEntry;
 
 export type MaybePromise<T> = Promise<T> | T;
 
+/**
+ * The interface for a custom token cache, passed through the `cache` client option.
+ *
+ * Each method can be synchronous or return a promise.
+ */
 export interface ICache {
+  /**
+   * Stores an entry under the given key, replacing any existing entry.
+   *
+   * @param key - The cache key.
+   * @param entry - The value to store.
+   * @returns Nothing, or a promise that resolves once the entry is stored.
+   */
   set<T = Cacheable>(key: string, entry: T): MaybePromise<void>;
+  /**
+   * Reads the entry stored under the given key.
+   *
+   * @param key - The cache key.
+   * @returns The stored entry, or `undefined` if there is none.
+   */
   get<T = Cacheable>(key: string): MaybePromise<T | undefined>;
+  /**
+   * Deletes the entry stored under the given key.
+   *
+   * @param key - The cache key.
+   * @returns Nothing, or a promise that resolves once the entry is removed.
+   */
   remove(key: string): MaybePromise<void>;
+  /**
+   * Lists the keys of all entries in the cache. Optional: when a cache does not
+   * implement it, the SDK keeps its own manifest of the keys it has stored.
+   *
+   * @returns The cache keys, or a promise that resolves to them.
+   */
   allKeys?(): MaybePromise<string[]>;
 }

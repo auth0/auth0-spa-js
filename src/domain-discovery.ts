@@ -12,6 +12,8 @@ export type { IsFederatedDomainOptions };
  *
  * @param auth0Domain - Tenant domain, e.g. 'tenant.auth0.com'. A leading 'https://' or 'http://' is stripped automatically.
  * @param emailDomain - The email domain to check, e.g. 'acme.com'.
+ * @param options - Optional settings, such as a custom `fetch` implementation. Telemetry is on by default.
+ * @returns `true` if the email domain is managed for enterprise SSO on the tenant. It resolves to `false` otherwise, including when the lookup fails or is rate limited, and it does not reject.
  */
 export function isFederatedDomain(
   auth0Domain: string,

@@ -12,6 +12,12 @@ export class MfaError extends GenericError {
     Object.setPrototypeOf(this, MfaError.prototype);
   }
 
+  /**
+   * Creates an `MfaError` from an error response payload.
+   *
+   * @param payload - The error response, with its `error` code and `error_description`.
+   * @returns A new `MfaError` for the payload.
+   */
   static fromPayload({
     error,
     error_description
