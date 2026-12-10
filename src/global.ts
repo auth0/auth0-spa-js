@@ -952,6 +952,7 @@ export interface TokenEndpointOptions {
 
 /**
  * @category Tokens & Users
+ * @interface
  */
 export type TokenEndpointResponse = {
   id_token: string;

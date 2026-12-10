@@ -3,6 +3,7 @@ import { IdToken, User } from '../global';
 export const CACHE_KEY_PREFIX = '@@auth0spajs@@';
 export const CACHE_KEY_ID_TOKEN_SUFFIX = '@@user@@';
 
+/** @interface */
 export type CacheKeyData = {
   audience?: string;
   scope?: string;
@@ -71,6 +72,7 @@ export interface IdTokenEntry {
   decodedToken: DecodedToken;
 }
 
+/** @interface */
 export type CacheEntry = {
   id_token?: string;
   token_type?: string;
@@ -84,11 +86,13 @@ export type CacheEntry = {
   oauthTokenScope?: string;
 };
 
+/** @interface */
 export type WrappedCacheEntry = {
   body: Partial<CacheEntry>;
   expiresAt: number;
 };
 
+/** @interface */
 export type KeyManifestEntry = {
   keys: string[];
 };

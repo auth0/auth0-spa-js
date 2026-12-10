@@ -5,6 +5,7 @@
  * @see {@link https://www.rfc-editor.org/rfc/rfc8693 | RFC 8693: OAuth 2.0 Token Exchange}
  *
  * @category Tokens & Users
+ * @interface
  */
 export type CustomTokenExchangeOptions = {
   /**

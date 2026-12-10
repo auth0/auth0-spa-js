@@ -233,6 +233,22 @@ export class UseDpopNonceError extends GenericError {
 }
 
 /**
+ * Thrown when a request to the token endpoint fails, for example because the
+ * device is offline or a browser extension blocks it. The request is retried
+ * before this is thrown. The `error` is `network_error`, and the `message` is
+ * kept from the underlying failure (e.g. the browser's `Failed to fetch`). If
+ * the request times out, `TimeoutError` is thrown instead.
+ *
+ * @category Errors
+ */
+export class NetworkError extends GenericError {
+  constructor(message: string) {
+    super('network_error', message);
+    Object.setPrototypeOf(this, NetworkError.prototype);
+  }
+}
+
+/**
  * Returns an empty string when value is falsy, or when it's value is included in the exclude argument.
  * @param value The value to check
  * @param exclude An array of values that should result in an empty string.

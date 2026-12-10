@@ -39,6 +39,8 @@ export type PasskeyLoginOptions = PasskeyLoginChallengeOptions & {
  *
  * `publicKey` is decoded (base64url → ArrayBuffer) and can be fed directly into
  * a WebAuthn credential creation ceremony. `authSession` must be retained and passed to `getTokenWithPasskey()`.
+ *
+ * @interface
  */
 export type PasskeySignupChallenge = {
   authSession: string;
@@ -57,6 +59,8 @@ export type PasskeySignupChallenge = {
  *
  * `publicKey` is decoded (base64url → ArrayBuffer) and can be fed directly into
  * a WebAuthn assertion ceremony . `authSession` must be retained and passed to `getTokenWithPasskey()`.
+ *
+ * @interface
  */
 export type PasskeyLoginChallenge = {
   authSession: string;
@@ -70,6 +74,8 @@ export type PasskeyLoginChallenge = {
  * ceremony — a creation credential (signup) or an assertion credential
  * (login). The credential type (attestation vs assertion) is detected
  * automatically during serialization.
+ *
+ * @interface
  */
 export type PasskeyGetTokenOptions = {
   authSession: string;
