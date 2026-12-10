@@ -201,7 +201,10 @@ export class MyAccountApiClient {
     );
 
     const raw = await this._handleResponse(res);
-    const location = res.headers.get('location') ?? '';
+    // Resolve a relative Location against the API URL, so enrollmentVerify()
+    // calls the My Account API rather than the app's own origin.
+    const header = res.headers.get('location');
+    const location = header ? new URL(header, this.apiBase).href : '';
     const id = decodeURIComponent(location.split('/').pop() || '');
     // The API doesn't return `type`, so copy it from the request.
     return { ...raw, type: options.type, id, location };

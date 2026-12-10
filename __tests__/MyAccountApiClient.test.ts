@@ -371,6 +371,19 @@ describe('MyAccountApiClient', () => {
       expect(result.location).toBe('');
     });
 
+    it('resolves a relative Location header against the API base URL', async () => {
+      mockFetcher.fetchWithAuth = jest.fn().mockResolvedValue({
+        ok: true,
+        headers: { get: jest.fn().mockReturnValue('/me/v1/authentication-methods/password%7Cnew') },
+        text: jest.fn().mockResolvedValue(JSON.stringify({ id: 'password|new', auth_session: 'session-abc' }))
+      });
+
+      const result = await api.enrollmentChallenge({ type: 'password' });
+
+      expect(result.id).toBe('password|new');
+      expect(result.location).toBe('https://api.example.com/me/v1/authentication-methods/password%7Cnew');
+    });
+
     it('includes connection and identity when provided', async () => {
       mockFetcher.fetchWithAuth = jest.fn().mockResolvedValue({
         ok: true,
