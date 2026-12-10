@@ -202,10 +202,9 @@ try {
   });
   // method.id is the password's ID, e.g. 'password|pwd_…'
 } catch (err) {
-  if (err instanceof MyAccountApiError) {
-    // err.detail says why, e.g. 'Password is too weak',
-    // 'Password has previously been used' or 'Invalid auth_session'
-  }
+  if (!(err instanceof MyAccountApiError)) throw err;
+  // err.detail says why, e.g. 'Password is too weak',
+  // 'Password has previously been used' or 'Invalid auth_session'
 }
 ```
 
@@ -215,7 +214,9 @@ Passwords can't be changed with `updateAuthenticationMethod()`; use the two step
 
 ```js
 const [password] = await auth0.myAccount.getAuthenticationMethods('password');
-await auth0.myAccount.deleteAuthenticationMethod(password.id);
+if (password) {
+  await auth0.myAccount.deleteAuthenticationMethod(password.id);
+}
 ```
 
 <a id="profile"></a>

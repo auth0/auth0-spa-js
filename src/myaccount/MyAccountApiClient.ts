@@ -45,6 +45,7 @@ export type {
  * - MFA factors
  * - Authentication methods (passkeys, phone, email, TOTP) - list, get, update, delete
  * - Authentication method enrollment (challenge and verify)
+ * - Passwords (Early Access) - set or change through enrollment, and delete
  *
  * @category Clients
  */
