@@ -49,6 +49,10 @@ export type {
  * @category Clients
  */
 export class MyAccountApiClient {
+  /**
+   * @param myAccountFetcher - The fetcher that calls the My Account API with an access token attached.
+   * @param apiBase - The identifier of the My Account API, which is also its base URL.
+   */
   constructor(
     private myAccountFetcher: Fetcher<Response>,
     private apiBase: string

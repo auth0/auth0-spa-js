@@ -82,6 +82,10 @@ export class Fetcher<TOutput extends CustomFetchMinimalOutput> {
 
   protected readonly hooks: FetcherHooks;
 
+  /**
+   * @param config - The settings of the fetcher.
+   * @param hooks - The functions the fetcher uses to get access tokens and manage DPoP. The client supplies them when you call `createFetcher`.
+   */
   constructor(config: FetcherConfig<TOutput>, hooks: FetcherHooks) {
     this.hooks = hooks;
 

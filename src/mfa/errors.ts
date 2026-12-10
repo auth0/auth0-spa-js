@@ -6,6 +6,10 @@ import { GenericError } from '../errors';
  * Extends GenericError for unified error hierarchy across the SDK.
  */
 export class MfaError extends GenericError {
+  /**
+   * @param error - The error code.
+   * @param error_description - A description of the error.
+   */
   constructor(error: string, error_description: string) {
     super(error, error_description);
     //https://github.com/Microsoft/TypeScript-wiki/blob/master/Breaking-Changes.md#extending-built-ins-like-error-array-and-map-may-no-longer-work
@@ -45,6 +49,10 @@ export class MfaError extends GenericError {
  * ```
  */
 export class MfaListAuthenticatorsError extends MfaError {
+  /**
+   * @param error - The error code.
+   * @param error_description - A description of the error.
+   */
   constructor(error: string, error_description: string) {
     super(error, error_description);
     //https://github.com/Microsoft/TypeScript-wiki/blob/master/Breaking-Changes.md#extending-built-ins-like-error-array-and-map-may-no-longer-work
@@ -70,6 +78,10 @@ export class MfaListAuthenticatorsError extends MfaError {
  * ```
  */
 export class MfaEnrollmentError extends MfaError {
+  /**
+   * @param error - The error code.
+   * @param error_description - A description of the error.
+   */
   constructor(error: string, error_description: string) {
     super(error, error_description);
     //https://github.com/Microsoft/TypeScript-wiki/blob/master/Breaking-Changes.md#extending-built-ins-like-error-array-and-map-may-no-longer-work
@@ -97,6 +109,10 @@ export class MfaEnrollmentError extends MfaError {
  * ```
  */
 export class MfaChallengeError extends MfaError {
+  /**
+   * @param error - The error code.
+   * @param error_description - A description of the error.
+   */
   constructor(error: string, error_description: string) {
     super(error, error_description);
     //https://github.com/Microsoft/TypeScript-wiki/blob/master/Breaking-Changes.md#extending-built-ins-like-error-array-and-map-may-no-longer-work
@@ -124,6 +140,10 @@ export class MfaChallengeError extends MfaError {
  * ```
  */
 export class MfaVerifyError extends MfaError {
+  /**
+   * @param error - The error code.
+   * @param error_description - A description of the error.
+   */
   constructor(error: string, error_description: string) {
     super(error, error_description);
     //https://github.com/Microsoft/TypeScript-wiki/blob/master/Breaking-Changes.md#extending-built-ins-like-error-array-and-map-may-no-longer-work
@@ -147,6 +167,10 @@ export class MfaVerifyError extends MfaError {
  * ```
  */
 export class MfaEnrollmentFactorsError extends MfaError {
+  /**
+   * @param error - The error code.
+   * @param error_description - A description of the error.
+   */
   constructor(error: string, error_description: string) {
     super(error, error_description);
     //https://github.com/Microsoft/TypeScript-wiki/blob/master/Breaking-Changes.md#extending-built-ins-like-error-array-and-map-may-no-longer-work

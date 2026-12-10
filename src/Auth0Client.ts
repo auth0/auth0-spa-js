@@ -271,6 +271,8 @@ export class Auth0Client {
   }
 
   /**
+   * @param options - The client options. `domain` and `clientId` are required.
+   *
    * @category Constructor
    */
   constructor(options: Auth0ClientOptions) {
@@ -2333,13 +2335,7 @@ export class Auth0Client {
    * You must enable `Offline Access` from the Connection Permissions settings to be able to use the connection with Connected Accounts.
    *
    * @template TAppState - The application state to persist through the transaction.
-   * @param {RedirectConnectAccountOptions<TAppState>} options - Options for the connect account redirect flow.
-   * @param   {string} options.connection - The name of the connection to link (e.g. 'google-oauth2').
-   * @param   {string[]} [options.scopes] - Array of scopes to request from the Identity Provider during the connect account flow.
-   * @param   {AuthorizationParams} [options.authorization_params] - Additional authorization parameters for the request to the upstream IdP.
-   * @param   {string} [options.redirectUri] - The URI to redirect back to after connecting the account.
-   * @param   {TAppState} [options.appState] - Application state to persist through the transaction.
-   * @param   {(url: string) => Promise<void>} [options.openUrl] - Custom function to open the URL.
+   * @param options - The options for the connect account redirect flow. `connection` is required. The other options are `scopes`, `authorization_params`, `redirectUri`, `appState` and `openUrl`.
    *
    * @returns {Promise<void>} Resolves when the redirect is initiated.
    * @throws {MyAccountApiError} If the connect request to the My Account API fails.

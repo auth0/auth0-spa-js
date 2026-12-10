@@ -29,6 +29,11 @@ export class CacheKey {
   /** The audience of the token. */
   public audience?: string;
 
+  /**
+   * @param data - The client ID, and optionally the audience and scope, that identify the entry.
+   * @param prefix - The prefix of the key. Defaults to the prefix the SDK uses for its cache entries.
+   * @param suffix - An optional suffix that tells entries of the same client apart.
+   */
   constructor(
     data: CacheKeyData,
     /** The prefix of the key. Defaults to the prefix the SDK uses for its cache entries. */

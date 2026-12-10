@@ -48,6 +48,12 @@ export class AnonymousSessionApiClient {
   private readonly lockManager: ILockManager;
   private readonly clientId: string;
 
+  /**
+   * @param authJsClient - The auth-js anonymous session client to wrap.
+   * @param clientId - The client ID of the application.
+   * @param cacheMode - Where to store the session: `localStorage` (the default) or `memory`.
+   * @param lockManager - The lock used to serialize token renewals. Defaults to the SDK's lock manager.
+   */
   constructor(
     private authJsClient: AnonymousSessionClient,
     clientId: string,

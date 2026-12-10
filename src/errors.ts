@@ -54,6 +54,9 @@ export class GenericError extends Error {
  * @category Errors
  */
 export class InvalidConfigurationError extends GenericError {
+  /**
+   * @param message - A description of the invalid configuration.
+   */
   constructor(
     message: string,
     /** A suggestion for how to fix the configuration. */
@@ -71,6 +74,10 @@ export class InvalidConfigurationError extends GenericError {
  * @category Errors
  */
 export class AuthenticationError extends GenericError {
+  /**
+   * @param error - The error code.
+   * @param error_description - A description of the error.
+   */
   constructor(
     error: string,
     error_description: string,
@@ -92,6 +99,10 @@ export class AuthenticationError extends GenericError {
  * @category Errors
  */
 export class ConnectError extends GenericError {
+  /**
+   * @param error - The error code.
+   * @param error_description - A description of the error.
+   */
   constructor(
     error: string,
     error_description: string,
@@ -173,6 +184,10 @@ export class PopupOpenError extends GenericError {
  * @category Errors
  */
 export class MfaRequiredError extends GenericError {
+  /**
+   * @param error - The error code.
+   * @param error_description - A description of the error.
+   */
   constructor(
     error: string,
     error_description: string,
@@ -281,6 +296,9 @@ export class UseDpopNonceError extends GenericError {
  * @category Errors
  */
 export class NetworkError extends GenericError {
+  /**
+   * @param message - The message of the underlying failure.
+   */
   constructor(message: string) {
     super('network_error', message);
     Object.setPrototypeOf(this, NetworkError.prototype);

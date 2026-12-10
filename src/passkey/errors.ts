@@ -26,6 +26,11 @@ export class PasskeyError extends Error {
   /** The underlying error response, if there is one. */
   public readonly cause?: PasskeyErrorResponse;
 
+  /**
+   * @param code - A code for the failure, such as `passkey_not_supported` or `passkey_cancelled`.
+   * @param message - A description of the failure.
+   * @param cause - The underlying error response, if there is one.
+   */
   constructor(code: string, message: string, cause?: PasskeyErrorResponse) {
     super(message);
     this.name = 'PasskeyError';
