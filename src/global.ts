@@ -983,15 +983,15 @@ export interface TokenEndpointOptions {
 export type TokenEndpointResponse = {
   /** The ID token, a JWT with the claims about the user. */
   id_token: string;
-  /** The type of the access token, usually `Bearer` or `DPoP`. */
+  /** The type of the access token: `Bearer`, or `DPoP` when the token is bound to a DPoP key. */
   token_type: string;
   /** The access token for the API. */
   access_token: string;
-  /** The refresh token. Present only when a refresh token was issued. */
+  /** The refresh token. Auth0 issues it only when `offline_access` is in the granted scope and the API allows offline access. */
   refresh_token?: string;
   /** The lifetime of the access token, in seconds. */
   expires_in: number;
-  /** The scopes granted for the access token. */
+  /** The scopes granted for the access token, separated by spaces. Omitted when there are none. */
   scope?: string;
 };
 
