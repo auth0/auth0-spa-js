@@ -623,8 +623,12 @@ export class Auth0Client {
    * that was started by the user like a button click, for example,
    * otherwise the popup will be blocked in most browsers.
    *
-   * @param options
-   * @param config
+   * @param options - The login options. Use `authorizationParams` to customize the `/authorize` request.
+   * @param config - The popup settings: `timeoutInSeconds` to wait for a response, or `popup` to supply an already-created popup window.
+   * @returns A promise that resolves once the user has logged in and the tokens are stored. Use `getUser` to read the user.
+   * @throws {PopupOpenError} If the popup could not be opened, for example because the browser blocked it.
+   * @throws {PopupCancelledError} If the user closes the popup before login completes.
+   * @throws {PopupTimeoutError} If the login does not complete before the timeout.
    *
    * @category Authentication
    */
@@ -700,6 +704,7 @@ export class Auth0Client {
    * from the `id_token`).
    *
    * @typeParam TUser The type to return, has to extend {@link User}.
+   * @returns The user decoded from the ID token, or `undefined` if there is no logged-in user or the session ceiling has been reached.
    *
    * @category User Profile
    */
@@ -719,6 +724,8 @@ export class Auth0Client {
    * ```
    *
    * Returns all claims from the id_token if available.
+   *
+   * @returns The ID token claims, or `undefined` if there is no logged-in user or the session ceiling has been reached.
    *
    * @category User Profile
    */
@@ -741,7 +748,10 @@ export class Auth0Client {
    * provided as arguments. Random and secure `state` and `nonce`
    * parameters will be auto-generated.
    *
-   * @param options
+   * Call `handleRedirectCallback` on the callback page to complete the login.
+   *
+   * @param options - The redirect options: `authorizationParams` to customize the `/authorize` request, `appState` to persist state through the redirect, `fragment` to append to the URL, and `openUrl` to handle the redirect yourself.
+   * @returns A promise that resolves once the redirect has been started. With the default behavior the browser leaves the page.
    *
    * @category Authentication
    */
@@ -985,7 +995,8 @@ export class Auth0Client {
    * using a private tab, despite having previously logged in. As a workaround, use `getTokenSilently` instead
    * and handle the possible `login_required` error [as shown in the readme](https://github.com/auth0/auth0-spa-js#creating-the-client).
    *
-   * @param options
+   * @param options - The options passed to `getTokenSilently`.
+   * @returns A promise that resolves once the check is done. Errors from `getTokenSilently` are not thrown, so use `isAuthenticated` or `getUser` to find out whether the user is logged in.
    *
    * @category Authentication
    */
@@ -1262,8 +1273,12 @@ export class Auth0Client {
    * parameters will be auto-generated. If the response is successful,
    * results will be valid according to their expiration times.
    *
-   * @param options
-   * @param config
+   * @param options - The login options. Use `authorizationParams` to customize the `/authorize` request.
+   * @param config - The popup settings: `timeoutInSeconds` to wait for a response, or `popup` to supply an already-created popup window.
+   * @returns The access token for the requested audience and scope.
+   * @throws {PopupOpenError} If the popup could not be opened, for example because the browser blocked it.
+   * @throws {PopupCancelledError} If the user closes the popup before login completes.
+   * @throws {PopupTimeoutError} If the login does not complete before the timeout.
    *
    * @category Tokens
    */
@@ -1311,6 +1326,8 @@ export class Auth0Client {
    *
    * Returns `true` if there's valid information stored,
    * otherwise returns `false`.
+   *
+   * @returns `true` if a user is available from the ID token in the cache, otherwise `false`.
    *
    * @category Authentication
    */
@@ -1447,7 +1464,8 @@ export class Auth0Client {
    * If the `federated` option is specified it also clears the Identity Provider session.
    * [Read more about how Logout works at Auth0](https://auth0.com/docs/logout).
    *
-   * @param options
+   * @param options - The logout options: `logoutParams` for the `/v2/logout` request, and `openUrl` to handle the redirect yourself or `false` to skip it.
+   * @returns A promise that resolves once the local session is cleared and the redirect has been started. With the default behavior the browser leaves the page.
    *
    * @category Authentication
    */
@@ -2178,9 +2196,9 @@ export class Auth0Client {
   }
 
   /**
-   * @deprecated Use `loginWithCustomTokenExchange()` instead. This method will be removed in the next major version.
-   *
    * Exchanges an external subject token for Auth0 tokens.
+   *
+   * @deprecated Use `loginWithCustomTokenExchange()` instead. This method will be removed in the next major version.
    *
    * @param {CustomTokenExchangeOptions} options - The options required to perform the token exchange.
    * @returns {Promise<TokenEndpointResponse>} A promise that resolves to the token endpoint response.
@@ -2216,10 +2234,11 @@ export class Auth0Client {
    *
    * It requires enabling the {@link Auth0ClientOptions.useDpop} option.
    *
-   * @param nonce The nonce value.
    * @param id    The identifier of a nonce: if absent, it will get the nonce
    *              used for requests to Auth0. Otherwise, it will be used to
    *              select a specific non-Auth0 nonce.
+   * @returns The current nonce, or `undefined` if none has been stored yet.
+   * @throws {Error} If the `useDpop` option is not enabled.
    *
    * @category Advanced
    */
@@ -2253,6 +2272,10 @@ export class Auth0Client {
    *
    * It requires enabling the {@link Auth0ClientOptions.useDpop} option.
    *
+   * @param params - The proof inputs: the `url` and HTTP `method` of the request being signed, the `accessToken` it carries, and an optional server-provided `nonce`.
+   * @returns The DPoP proof, to send in the `DPoP` header of the request.
+   * @throws {Error} If the `useDpop` option is not enabled.
+   *
    * @category Advanced
    */
   public generateDpopProof(params: {
@@ -2273,6 +2296,9 @@ export class Auth0Client {
    * headers or managing DPoP nonces and retries automatically.
    *
    * Check the `EXAMPLES.md` file for a deeper look into this method.
+   *
+   * @param config - The fetcher settings: `baseUrl` to resolve relative URLs, `fetch` to use a custom fetch implementation, `getAccessToken` to supply tokens yourself, and `dpopNonceId` to select the DPoP nonce to use.
+   * @returns A `Fetcher` whose `fetchWithAuth()` calls your API with an access token attached.
    *
    * @category Advanced
    */
