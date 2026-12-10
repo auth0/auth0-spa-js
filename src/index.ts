@@ -30,7 +30,7 @@ export async function createAuth0Client(
   options: Auth0ClientOptions & { refreshTokenMode?: 'offline' }
 ): Promise<Auth0Client>;
 /**
- * Asynchronously creates the Auth0Client instance and calls `checkSession`, using the default `offline` refresh token mode.
+ * Asynchronously creates the Auth0Client instance and calls `checkSession`. The client uses the `offline` refresh token mode unless you set `refreshTokenMode` to `online`.
  *
  * **Note:** There are caveats to using this in a private browser tab, which may not silently authenticate
  * a user on page refresh. Please see [the checkSession docs](https://auth0.github.io/auth0-spa-js/classes/Auth0Client.html#checksession) for more info.

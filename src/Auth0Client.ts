@@ -1022,7 +1022,7 @@ export class Auth0Client {
    * Fetches a new access token and returns the response from the /oauth/token endpoint, omitting the refresh token.
    *
    * @param options - The options for the call. `detailedResponse` must be `true`.
-   * @returns The response from the /oauth/token endpoint, or `undefined` if no token could be obtained.
+   * @returns The response from the /oauth/token endpoint. Resolves to `undefined` when the session ceiling has been reached, or when `cacheMode` is `cache-only` and nothing is cached. Other failures, such as a missing refresh token when `useRefreshTokensFallback` is disabled (`MissingRefreshTokenError`), reject the promise.
    *
    * @category Tokens
    */
@@ -1034,7 +1034,7 @@ export class Auth0Client {
    * Fetches a new access token and returns it.
    *
    * @param options - The options for the call.
-   * @returns The access token, or `undefined` if no token could be obtained.
+   * @returns The access token. Resolves to `undefined` when the session ceiling has been reached, or when `cacheMode` is `cache-only` and nothing is cached. Other failures, such as a missing refresh token when `useRefreshTokensFallback` is disabled (`MissingRefreshTokenError`), reject the promise.
    *
    * @category Tokens
    */

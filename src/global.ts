@@ -903,9 +903,10 @@ export interface RedirectConnectAccountOptions<TAppState = any> {
  *
  * // Later, on the callback page
  * const result = await auth0.handleRedirectCallback();
- * console.log(result.appState); // Access persisted app state
- * console.log(result.connection);   // The connection of the account you connected to.
- * console.log(result.response_type === 'connect_code');   // The response type will be 'connect_code'
+ * if (result.response_type === 'connect_code') {
+ *   console.log(result.appState); // Access persisted app state
+ *   console.log(result.connection); // The connection of the account you connected to.
+ * }
  *
  * @category Login & Logout
  */
