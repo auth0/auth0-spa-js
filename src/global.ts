@@ -27,12 +27,20 @@ export const RefreshTokenMode = {
 } as const;
 
 /**
+ * The refresh token mode of the client, either offline or online.
+ * See the RefreshTokenMode constant for what each mode does.
+ *
  * @category Configuration
  */
 export type RefreshTokenMode =
   (typeof RefreshTokenMode)[keyof typeof RefreshTokenMode];
 
 /**
+ * The parameters sent to the Auth0 authorization endpoint (`/authorize`).
+ *
+ * It covers the standard OpenID Connect parameters, such as `audience`, `scope`,
+ * `redirect_uri` and `prompt`. Any other key you add is sent as a custom parameter.
+ *
  * @category Configuration
  */
 export interface AuthorizationParams {
@@ -619,11 +627,16 @@ export interface RedirectLoginResult<TAppState = any> {
 }
 
 /**
+ * The options for logging in with a popup, passed to loginWithPopup.
+ * Use `authorizationParams` to customize the `/authorize` request.
+ *
  * @category Login & Logout
  */
 export interface PopupLoginOptions extends BaseLoginOptions { }
 
 /**
+ * The settings for the popup window used by loginWithPopup and getTokenWithPopup.
+ *
  * @category Login & Logout
  */
 export interface PopupConfigOptions {
@@ -727,6 +740,9 @@ export interface GetTokenSilentlyOptions {
 }
 
 /**
+ * The options for getTokenWithPopup. They are the popup login options, plus a
+ * `cacheMode` to control whether the token cache is used.
+ *
  * @category Tokens & Users
  */
 export interface GetTokenWithPopupOptions extends PopupLoginOptions {
@@ -739,6 +755,9 @@ export interface GetTokenWithPopupOptions extends PopupLoginOptions {
 }
 
 /**
+ * The options for building the Auth0 logout URL: the `clientId` to send and
+ * the `logoutParams` to add to the `/v2/logout` request.
+ *
  * @category Login & Logout
  */
 export interface LogoutUrlOptions {
@@ -831,6 +850,11 @@ export interface LogoutOptions extends LogoutUrlOptions {
 }
 
 /**
+ * The options for connectAccountWithRedirect, which links an external account
+ * to the logged-in user. `connection` is required.
+ *
+ * @template TAppState - The type of application state persisted through the redirect.
+ *
  * @category Login & Logout
  */
 export interface RedirectConnectAccountOptions<TAppState = any> {
@@ -951,15 +975,23 @@ export interface TokenEndpointOptions {
 }
 
 /**
+ * The response from the Auth0 `/oauth/token` endpoint.
+ *
  * @category Tokens & Users
  * @interface
  */
 export type TokenEndpointResponse = {
+  /** The ID token, a JWT with the claims about the user. */
   id_token: string;
+  /** The type of the access token, usually `Bearer` or `DPoP`. */
   token_type: string;
+  /** The access token for the API. */
   access_token: string;
+  /** The refresh token. Present only when a refresh token was issued. */
   refresh_token?: string;
+  /** The lifetime of the access token, in seconds. */
   expires_in: number;
+  /** The scopes granted for the access token. */
   scope?: string;
 };
 
@@ -1127,6 +1159,11 @@ export type FetchResponse = {
 };
 
 /**
+ * The response getTokenSilently returns when `detailedResponse` is `true`.
+ *
+ * It has the same fields as TokenEndpointResponse (`id_token`, `token_type`,
+ * `access_token`, `expires_in` and `scope`), except the `refresh_token`, which is omitted.
+ *
  * @category Tokens & Users
  */
 export type GetTokenSilentlyVerboseResponse = Omit<

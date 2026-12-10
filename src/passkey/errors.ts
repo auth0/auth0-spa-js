@@ -4,14 +4,23 @@ export {
   PasskeyGetTokenError
 } from '@auth0/auth0-auth-js';
 
+/**
+ * The error response behind a failed passkey request: an error code and its description.
+ */
 export interface PasskeyErrorResponse {
   error: string;
   error_description: string;
   message?: string;
 }
 
+/**
+ * Thrown when a passkey operation fails in the browser, for example when WebAuthn is
+ * not supported or the user cancels the prompt.
+ */
 export class PasskeyError extends Error {
+  /** A code for the failure, such as `passkey_not_supported` or `passkey_cancelled`. */
   public readonly code: string;
+  /** The underlying error response, if there is one. */
   public readonly cause?: PasskeyErrorResponse;
 
   constructor(code: string, message: string, cause?: PasskeyErrorResponse) {

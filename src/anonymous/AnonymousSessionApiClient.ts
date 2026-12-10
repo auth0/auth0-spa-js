@@ -10,6 +10,9 @@ import { getLockManager } from '../lock';
 import { AnonymousSessionCacheManager } from './AnonymousSessionCacheManager';
 
 /**
+ * The options for getting an anonymous access token: the `audience` and `scope` to request.
+ * The session token is managed by the SDK, so you cannot pass it.
+ *
  * @category Tokens & Users
  */
 export type AnonymousGetTokenSilentlyOptions = Omit<

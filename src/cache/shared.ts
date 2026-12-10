@@ -3,13 +3,21 @@ import { IdToken, User } from '../global';
 export const CACHE_KEY_PREFIX = '@@auth0spajs@@';
 export const CACHE_KEY_ID_TOKEN_SUFFIX = '@@user@@';
 
-/** @interface */
+/**
+ * The values that identify a cache entry: the client, and optionally the audience and scope of the token.
+ *
+ * @interface
+ */
 export type CacheKeyData = {
   audience?: string;
   scope?: string;
   clientId: string;
 };
 
+/**
+ * The key under which the SDK stores a token in the cache, built from the client ID,
+ * audience and scope. Use `toKey` to get the string form passed to a custom `ICache`.
+ */
 export class CacheKey {
   public clientId: string;
   public scope?: string;
@@ -62,6 +70,9 @@ export class CacheKey {
   }
 }
 
+/**
+ * The decoded ID token: its claims and the user derived from them.
+ */
 export interface DecodedToken {
   claims: IdToken;
   user: User;
@@ -72,7 +83,11 @@ export interface IdTokenEntry {
   decodedToken: DecodedToken;
 }
 
-/** @interface */
+/**
+ * The tokens the SDK stores for one client, audience and scope combination.
+ *
+ * @interface
+ */
 export type CacheEntry = {
   id_token?: string;
   token_type?: string;
@@ -86,19 +101,33 @@ export type CacheEntry = {
   oauthTokenScope?: string;
 };
 
-/** @interface */
+/**
+ * A cache entry together with the time at which it expires.
+ *
+ * @interface
+ */
 export type WrappedCacheEntry = {
   body: Partial<CacheEntry>;
   expiresAt: number;
 };
 
-/** @interface */
+/**
+ * The list of cache keys the SDK has stored. It is used when a custom cache does not implement `allKeys`.
+ *
+ * @interface
+ */
 export type KeyManifestEntry = {
   keys: string[];
 };
 
+/**
+ * The values a cache stores: a wrapped token entry or a key manifest.
+ */
 export type Cacheable = WrappedCacheEntry | KeyManifestEntry;
 
+/**
+ * A value, or a promise of that value. Cache methods can return either.
+ */
 export type MaybePromise<T> = Promise<T> | T;
 
 /**

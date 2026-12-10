@@ -1,5 +1,9 @@
 import { Cacheable, ICache, MaybePromise } from './shared';
 
+/**
+ * A token cache that keeps entries in memory, so they are lost on page reload.
+ * It is the cache used when `cacheLocation` is `memory`. The cache itself is on `enclosedCache`.
+ */
 export class InMemoryCache {
   public enclosedCache: ICache = (function () {
     let cache: Record<string, unknown> = {};
