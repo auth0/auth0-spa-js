@@ -149,7 +149,9 @@ export type KeyManifestEntry = {
 };
 
 /**
- * The values a cache stores: a wrapped token entry or a key manifest.
+ * The values the SDK stores in a cache: a wrapped token entry or a key manifest. The list is not
+ * exhaustive. The SDK also stores the ID token and its decoded claims as a separate entry, and a
+ * custom `ICache` must keep it as well.
  */
 export type Cacheable = WrappedCacheEntry | KeyManifestEntry;
 

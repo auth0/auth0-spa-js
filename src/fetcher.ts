@@ -37,11 +37,10 @@ enum TokenType {
 }
 
 /**
+ * The settings of a `Fetcher`, passed to `createFetcher`.
+ *
  * @category Tokens & Users
  * @interface
- */
-/**
- * The settings of a `Fetcher`, passed to `createFetcher`.
  */
 export type FetcherConfig<TOutput extends CustomFetchMinimalOutput> = {
   /** A function that returns the access token to send. By default the client gets it with `getTokenSilently`. */
@@ -50,7 +49,7 @@ export type FetcherConfig<TOutput extends CustomFetchMinimalOutput> = {
   baseUrl?: string;
   /** The `fetch` implementation to use. By default the global `fetch`. */
   fetch?: CustomFetchImpl<TOutput>;
-  /** The identifier of the DPoP nonce to use, to keep it apart from the nonce used for Auth0. */
+  /** The identifier of the DPoP nonce to use, to keep it apart from the nonce used for Auth0. DPoP proofs are only added to requests when it is set, even if `useDpop` is enabled. */
   dpopNonceId?: string;
 };
 
@@ -284,8 +283,8 @@ export class Fetcher<TOutput extends CustomFetchMinimalOutput> {
 
   /**
    * Calls `fetch` with an access token attached to the request. It is a drop-in
-   * replacement for `fetch()`. When DPoP is enabled it also adds the DPoP proof
-   * and, if the server answers with a `use_dpop_nonce` error, stores the new
+   * replacement for `fetch()`. When DPoP is enabled and the fetcher has a `dpopNonceId`
+   * it also adds the DPoP proof and, if the server answers with a `use_dpop_nonce` error, stores the new
    * nonce and retries the request once.
    *
    * @param info - The URL or `Request` to fetch. A relative URL is resolved against the `baseUrl` of the fetcher.

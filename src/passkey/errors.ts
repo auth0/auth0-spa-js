@@ -18,7 +18,9 @@ export interface PasskeyErrorResponse {
 
 /**
  * Thrown when a passkey operation fails in the browser, for example when WebAuthn is
- * not supported or the user cancels the prompt.
+ * not supported or the browser returns no credential. Errors that the browser itself
+ * raises, such as the `NotAllowedError` when the user dismisses the prompt, are not wrapped
+ * and reach the caller unchanged.
  */
 export class PasskeyError extends Error {
   /** A code for the failure, such as `passkey_not_supported` or `passkey_cancelled`. */

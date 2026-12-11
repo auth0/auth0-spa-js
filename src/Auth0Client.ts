@@ -167,11 +167,10 @@ export class Auth0Client {
   private readonly userCache: ICache = new InMemoryCache().enclosedCache;
 
   /**
-   * @category Sub-clients
-   */
-  /**
    * The client for the My Account API, which lets the logged-in user manage their own
    * authentication methods and connected accounts.
+   *
+   * @category Sub-clients
    */
   public readonly myAccount: MyAccountApiClient;
 
@@ -630,11 +629,11 @@ export class Auth0Client {
    * otherwise the popup will be blocked in most browsers.
    *
    * @param options - The login options. Use `authorizationParams` to customize the `/authorize` request.
-   * @param config - The popup settings: `timeoutInSeconds` to wait for a response, or `popup` to supply an already-created popup window.
+   * @param config - The popup settings: `timeoutInSeconds` for how long to wait for the popup to respond, or `popup` to supply an already-created popup window.
    * @returns A promise that resolves once the user has logged in and the tokens are stored. Use `getUser` to read the user.
    * @throws {PopupOpenError} If the popup could not be opened, for example because the browser blocked it.
    * @throws {PopupCancelledError} If the user closes the popup before login completes.
-   * @throws {PopupTimeoutError} If the login does not complete before the timeout.
+   * @throws {PopupTimeoutError} If the popup does not respond before the timeout. The timeout covers only the wait for the popup response, not the token exchange that follows.
    *
    * @category Authentication
    */
@@ -1280,11 +1279,11 @@ export class Auth0Client {
    * results will be valid according to their expiration times.
    *
    * @param options - The login options. Use `authorizationParams` to customize the `/authorize` request.
-   * @param config - The popup settings: `timeoutInSeconds` to wait for a response, or `popup` to supply an already-created popup window.
+   * @param config - The popup settings: `timeoutInSeconds` for how long to wait for the popup to respond, or `popup` to supply an already-created popup window.
    * @returns The access token for the requested audience and scope.
    * @throws {PopupOpenError} If the popup could not be opened, for example because the browser blocked it.
    * @throws {PopupCancelledError} If the user closes the popup before login completes.
-   * @throws {PopupTimeoutError} If the login does not complete before the timeout.
+   * @throws {PopupTimeoutError} If the popup does not respond before the timeout. The timeout covers only the wait for the popup response, not the token exchange that follows.
    *
    * @category Tokens
    */
@@ -1471,7 +1470,7 @@ export class Auth0Client {
    * [Read more about how Logout works at Auth0](https://auth0.com/docs/logout).
    *
    * @param options - The logout options: `logoutParams` for the `/v2/logout` request, and `openUrl` to handle the redirect yourself or `false` to skip it.
-   * @returns A promise that resolves once the local session is cleared and the redirect has been started. With the default behavior the browser leaves the page.
+   * @returns A promise that resolves once the local session is cleared and the redirect has been started. With the default behavior the browser leaves the page. When `openUrl` is `false` it resolves after the local session is cleared without any redirect, so the Auth0 session is not cleared.
    *
    * @category Authentication
    */
@@ -2299,7 +2298,8 @@ export class Auth0Client {
    * Returns a new `Fetcher` class that will contain a `fetchWithAuth()` method.
    * This is a drop-in replacement for the Fetch API's `fetch()` method, but will
    * handle certain authentication logic for you, like building the proper auth
-   * headers or managing DPoP nonces and retries automatically.
+   * headers or managing DPoP nonces and retries automatically. To send DPoP proofs, enable
+   * the `useDpop` option and also pass a `dpopNonceId`, otherwise no proof is added.
    *
    * Check the `EXAMPLES.md` file for a deeper look into this method.
    *
