@@ -289,6 +289,9 @@ export class Fetcher<TOutput extends CustomFetchMinimalOutput> {
    * answers with a `use_dpop_nonce` error and sends a new nonce in the `DPoP-Nonce` header,
    * it stores the nonce and retries the request once. A custom `fetch` that returns the headers as a
    * plain object must use lowercase keys, such as `www-authenticate` and `dpop-nonce`.
+   * The retry builds the request again from `info`, so when `info` is a `Request` with a body the
+   * body has already been consumed and the retry can fail. To keep the retry working, pass the URL as
+   * `info` and the body in `init`.
    *
    * @param info - The URL or `Request` to fetch. A relative URL is resolved against the `baseUrl` of the fetcher.
    * @param init - The standard `fetch` options for the request.
