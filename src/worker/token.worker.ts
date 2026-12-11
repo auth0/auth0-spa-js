@@ -334,7 +334,17 @@ const messageRouter = (event: MessageEvent<WorkerMessage>) => {
   }
 
   if ('type' in data && data.type === 'clear') {
-    refreshTokens = {};
+    const kept =
+      data.keep && getRefreshToken(data.keep.audience, data.keep.scope);
+
+    // Keep every entry holding the kept token (its audience/scope key and,
+    // under MRRT, latest_refresh_token); anything else is a previous user's.
+    refreshTokens = kept
+      ? fromEntries(
+          Object.entries(refreshTokens).filter(([, token]) => token === kept)
+        )
+      : {};
+
     port?.postMessage({ ok: true });
     return;
   }
