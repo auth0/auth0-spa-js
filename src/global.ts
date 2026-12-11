@@ -27,12 +27,20 @@ export const RefreshTokenMode = {
 } as const;
 
 /**
+ * The refresh token mode of the client, either offline or online.
+ * See the RefreshTokenMode constant for what each mode does.
+ *
  * @category Configuration
  */
 export type RefreshTokenMode =
   (typeof RefreshTokenMode)[keyof typeof RefreshTokenMode];
 
 /**
+ * The parameters sent to the Auth0 authorization endpoint (`/authorize`).
+ *
+ * It covers the standard OpenID Connect parameters, such as `audience`, `scope`,
+ * `redirect_uri` and `prompt`. Any other key you add is sent as a custom parameter.
+ *
  * @category Configuration
  */
 export interface AuthorizationParams {
@@ -88,6 +96,10 @@ export interface AuthorizationParams {
    */
   login_hint?: string;
 
+  /**
+   * The authentication context class reference values you request, separated by spaces,
+   * in order of preference.
+   */
   acr_values?: string;
 
   /**
@@ -189,9 +201,20 @@ export interface AuthorizationParams {
 }
 
 /**
+ * The authorization parameters that can be set once on the client through
+ * {@link Auth0ClientOptions.authorizationParams}.
+ *
+ * It accepts every parameter of {@link AuthorizationParams}, such as `audience`,
+ * `redirect_uri`, `organization` and `connection`. The only difference is `scope`,
+ * which can also be an object that maps an audience to its scope.
+ *
  * @category Configuration
  */
 export interface ClientAuthorizationParams extends Omit<AuthorizationParams, 'scope'> {
+  /**
+   * The scopes to request. Either a string of scopes separated by spaces, or an object
+   * that maps an audience to its scopes.
+   */
   scope?: string | Record<string, string>
 };
 
@@ -204,6 +227,9 @@ interface BaseLoginOptions {
 }
 
 /**
+ * The options used to configure the client, passed to `createAuth0Client`
+ * or to the `Auth0Client` constructor. `domain` and `clientId` are required.
+ *
  * @category Configuration
  */
 export interface Auth0ClientOptions {
@@ -526,6 +552,10 @@ export interface AuthorizeOptions extends AuthorizationParams {
 }
 
 /**
+ * The options for `loginWithRedirect`.
+ *
+ * @typeParam TAppState - The type of the application state persisted through the redirect.
+ *
  * @category Login & Logout
  */
 export interface RedirectLoginOptions<TAppState = any>
@@ -586,6 +616,10 @@ export enum ResponseType {
 }
 
 /**
+ * The result returned by `handleRedirectCallback` after a login started with `loginWithRedirect`.
+ *
+ * @typeParam TAppState - The type of the application state persisted through the redirect.
+ *
  * @category Login & Logout
  */
 export interface RedirectLoginResult<TAppState = any> {
@@ -601,11 +635,16 @@ export interface RedirectLoginResult<TAppState = any> {
 }
 
 /**
+ * The options for logging in with a popup, passed to loginWithPopup.
+ * Use `authorizationParams` to customize the `/authorize` request.
+ *
  * @category Login & Logout
  */
 export interface PopupLoginOptions extends BaseLoginOptions { }
 
 /**
+ * The settings for the popup window used by loginWithPopup and getTokenWithPopup.
+ *
  * @category Login & Logout
  */
 export interface PopupConfigOptions {
@@ -648,6 +687,8 @@ export interface PopupConfigOptions {
 }
 
 /**
+ * The options for `getTokenSilently`.
+ *
  * @category Tokens & Users
  */
 export interface GetTokenSilentlyOptions {
@@ -707,6 +748,9 @@ export interface GetTokenSilentlyOptions {
 }
 
 /**
+ * The options for getTokenWithPopup. They are the popup login options, plus a
+ * `cacheMode` to control whether the token cache is used.
+ *
  * @category Tokens & Users
  */
 export interface GetTokenWithPopupOptions extends PopupLoginOptions {
@@ -719,6 +763,9 @@ export interface GetTokenWithPopupOptions extends PopupLoginOptions {
 }
 
 /**
+ * The options for building the Auth0 logout URL: the `clientId` to send and
+ * the `logoutParams` to add to the `/v2/logout` request.
+ *
  * @category Login & Logout
  */
 export interface LogoutUrlOptions {
@@ -767,6 +814,9 @@ export interface LogoutUrlOptions {
 }
 
 /**
+ * The options for `logout`. It extends the options that build the logout URL
+ * with options that control the redirect.
+ *
  * @category Login & Logout
  */
 export interface LogoutOptions extends LogoutUrlOptions {
@@ -808,6 +858,11 @@ export interface LogoutOptions extends LogoutUrlOptions {
 }
 
 /**
+ * The options for connectAccountWithRedirect, which links an external account
+ * to the logged-in user. `connection` is required.
+ *
+ * @template TAppState - The type of application state persisted through the redirect.
+ *
  * @category Login & Logout
  */
 export interface RedirectConnectAccountOptions<TAppState = any> {
@@ -876,10 +931,14 @@ export interface RedirectConnectAccountOptions<TAppState = any> {
  *
  * @template TAppState - The type of application state persisted through the transaction.
  * @example
- * const result = await auth0.connectAccountWithRedirect(options);
- * console.log(result.appState); // Access persisted app state
- * console.log(result.connection);   // The connection of the account you connected to.
- * console.log(result.response_type === 'connect_code');   // The response type will be 'connect_code'
+ * await auth0.connectAccountWithRedirect(options);
+ *
+ * // Later, on the callback page
+ * const result = await auth0.handleRedirectCallback();
+ * if (result.response_type === 'connect_code') {
+ *   console.log(result.appState); // Access persisted app state
+ *   console.log(result.connection); // The connection of the account you connected to.
+ * }
  *
  * @category Login & Logout
  */
@@ -924,15 +983,23 @@ export interface TokenEndpointOptions {
 }
 
 /**
+ * The response from the Auth0 `/oauth/token` endpoint.
+ *
  * @category Tokens & Users
  * @interface
  */
 export type TokenEndpointResponse = {
+  /** The ID token, a JWT with the claims about the user. */
   id_token: string;
+  /** The type of the access token: `Bearer`, or `DPoP` when the token is bound to a DPoP key. */
   token_type: string;
+  /** The access token for the API. */
   access_token: string;
+  /** The refresh token. Auth0 issues it only when `offline_access` is in the granted scope and the API allows offline access. */
   refresh_token?: string;
+  /** The lifetime of the access token, in seconds. */
   expires_in: number;
+  /** The scopes granted for the access token, separated by spaces. Omitted when there are none. */
   scope?: string;
 };
 
@@ -985,46 +1052,89 @@ export interface ActClaim {
 }
 
 /**
+ * The claims of the ID token, decoded and validated by the SDK.
+ *
+ * `__raw` holds the encoded token. The standard OpenID Connect claims are typed,
+ * and any custom claim is available through the index signature.
+ *
  * @category Tokens & Users
  */
 export interface IdToken {
+  /** The encoded ID token, as a JWT string. */
   __raw: string;
+  /** The full name of the user. */
   name?: string;
+  /** The given name, first name or forename of the user. */
   given_name?: string;
+  /** The family name, last name or surname of the user. */
   family_name?: string;
+  /** The middle name of the user. */
   middle_name?: string;
+  /** The casual name of the user. */
   nickname?: string;
+  /** The shorthand name the user wants to be referred to by, such as a username. */
   preferred_username?: string;
+  /** The URL of the profile page of the user. */
   profile?: string;
+  /** The URL of the profile picture of the user. */
   picture?: string;
+  /** The URL of the website or blog of the user. */
   website?: string;
+  /** The preferred email address of the user. */
   email?: string;
+  /** Whether the email address of the user has been verified. */
   email_verified?: boolean;
+  /** The gender of the user. */
   gender?: string;
+  /** The birthday of the user. */
   birthdate?: string;
+  /** The time zone of the user, for example `Europe/Paris`. */
   zoneinfo?: string;
+  /** The locale of the user, for example `en-US`. */
   locale?: string;
+  /** The preferred phone number of the user. */
   phone_number?: string;
+  /** Whether the phone number of the user has been verified. */
   phone_number_verified?: boolean;
+  /** The preferred postal address of the user. */
   address?: string;
+  /** The time the profile of the user was last updated. */
   updated_at?: string;
+  /** The issuer of the token: the URL of your Auth0 tenant. */
   iss?: string;
+  /** The audience of the token: the client ID of your application. */
   aud?: string;
+  /** The time the token expires, in seconds since the Unix epoch. */
   exp?: number;
+  /** The time before which the token must not be accepted, in seconds since the Unix epoch. */
   nbf?: number;
+  /** The time the token was issued, in seconds since the Unix epoch. */
   iat?: number;
+  /** The unique identifier of the token. */
   jti?: string;
+  /** The authorized party: the client ID the token was issued to. */
   azp?: string;
+  /** The value sent in the authorization request, used to prevent replay attacks. */
   nonce?: string;
+  /** The time the user last authenticated. */
   auth_time?: string;
+  /** The hash of the access token that was issued with this ID token. */
   at_hash?: string;
+  /** The hash of the authorization code that was issued with this ID token. */
   c_hash?: string;
+  /** The authentication context class reference: the level of assurance of the authentication. */
   acr?: string;
+  /** The authentication methods references: the methods used to authenticate the user. */
   amr?: string[];
+  /** The public key used to check the signature of the ID token. */
   sub_jwk?: string;
+  /** The confirmation claim: binds the token to a key, such as a DPoP key. */
   cnf?: string;
+  /** The identifier of the session of the user. */
   sid?: string;
+  /** The ID of the organization the user logged in with. */
   org_id?: string;
+  /** The name of the organization the user logged in with. */
   org_name?: string;
   /**
    * IPSIE session expiry ceiling (Unix timestamp in seconds).
@@ -1041,29 +1151,59 @@ export interface IdToken {
 }
 
 /**
+ * The user profile, built from the claims of the ID token.
+ *
+ * Returned by `getUser`. The standard OpenID Connect profile claims are typed,
+ * and any custom claim is available through the index signature.
+ * You do not create it yourself.
+ *
  * @category Tokens & Users
  */
 export class User {
+  /** The full name of the user. */
   name?: string;
+  /** The given name, first name or forename of the user. */
   given_name?: string;
+  /** The family name, last name or surname of the user. */
   family_name?: string;
+  /** The middle name of the user. */
   middle_name?: string;
+  /** The casual name of the user. */
   nickname?: string;
+  /** The shorthand name the user wants to be referred to by, such as a username. */
   preferred_username?: string;
+  /** The URL of the profile page of the user. */
   profile?: string;
+  /** The URL of the profile picture of the user. */
   picture?: string;
+  /** The URL of the website or blog of the user. */
   website?: string;
+  /** The preferred email address of the user. */
   email?: string;
+  /** Whether the email address of the user has been verified. */
   email_verified?: boolean;
+  /** The gender of the user. */
   gender?: string;
+  /** The birthday of the user. */
   birthdate?: string;
+  /** The time zone of the user, for example `Europe/Paris`. */
   zoneinfo?: string;
+  /** The locale of the user, for example `en-US`. */
   locale?: string;
+  /** The preferred phone number of the user. */
   phone_number?: string;
+  /** Whether the phone number of the user has been verified. */
   phone_number_verified?: boolean;
+  /** The preferred postal address of the user. */
   address?: string;
+  /** The time the profile of the user was last updated. */
   updated_at?: string;
+  /** The subject: the unique identifier of the user. */
   sub?: string;
+  /**
+   * The actor claim: the party that has been delegated authority to act on behalf of the user.
+   * Set via Auth0 Actions using the `setActor` command.
+   */
   act?: ActClaim;
   [key: string]: any;
 }
@@ -1089,6 +1229,11 @@ export type FetchResponse = {
 };
 
 /**
+ * The response getTokenSilently returns when `detailedResponse` is `true`.
+ *
+ * It has the same fields as TokenEndpointResponse (`id_token`, `token_type`,
+ * `access_token`, `expires_in` and `scope`), except the `refresh_token`, which is omitted.
+ *
  * @category Tokens & Users
  */
 export type GetTokenSilentlyVerboseResponse = Omit<

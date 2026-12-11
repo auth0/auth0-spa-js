@@ -8,11 +8,15 @@ export type ResponseHeaders =
   | { get(name: string): string | null | undefined };
 
 /**
+ * The least a custom fetch implementation must return: the status and the headers of the response.
+ *
  * @category Tokens & Users
  * @interface
  */
 export type CustomFetchMinimalOutput = {
+  /** The HTTP status code of the response. */
   status: number;
+  /** The headers of the response. When they are a plain object, the keys must be lowercase, such as `www-authenticate` and `dpop-nonce`, or the fetcher does not see them and does not store the nonce or retry. */
   headers: ResponseHeaders;
 };
 
@@ -33,13 +37,19 @@ enum TokenType {
 }
 
 /**
+ * The settings of a `Fetcher`, passed to `createFetcher`.
+ *
  * @category Tokens & Users
  * @interface
  */
 export type FetcherConfig<TOutput extends CustomFetchMinimalOutput> = {
+  /** A function that returns the access token to send. By default the client gets it with `getTokenSilently`. */
   getAccessToken?: AccessTokenFactory;
+  /** The base URL that relative request URLs are resolved against. */
   baseUrl?: string;
+  /** The `fetch` implementation to use. By default the global `fetch`. */
   fetch?: CustomFetchImpl<TOutput>;
+  /** The identifier of the DPoP nonce to use, to keep it apart from the nonce used for Auth0. DPoP proofs are only added to requests when it is set, even if `useDpop` is enabled. */
   dpopNonceId?: string;
 };
 
@@ -71,6 +81,10 @@ export class Fetcher<TOutput extends CustomFetchMinimalOutput> {
 
   protected readonly hooks: FetcherHooks;
 
+  /**
+   * @param config - The settings of the fetcher.
+   * @param hooks - The functions the fetcher uses to get access tokens and manage DPoP. The client supplies them when you call `createFetcher`.
+   */
   constructor(config: FetcherConfig<TOutput>, hooks: FetcherHooks) {
     this.hooks = hooks;
 
@@ -267,6 +281,24 @@ export class Fetcher<TOutput extends CustomFetchMinimalOutput> {
     return this.handleResponse(response, callbacks);
   }
 
+  /**
+   * Calls `fetch` with an access token attached to the request. It is a drop-in
+   * replacement for `fetch()`. When DPoP is enabled, the fetcher has a `dpopNonceId` and the
+   * access token is a DPoP token, it also adds the DPoP proof. The two settings alone do not
+   * guarantee it: a token provider that returns a `Bearer` token gets no proof. If the server
+   * answers with a `use_dpop_nonce` error and sends a new nonce in the `DPoP-Nonce` header,
+   * it stores the nonce and retries the request once. A custom `fetch` that returns the headers as a
+   * plain object must use lowercase keys, such as `www-authenticate` and `dpop-nonce`.
+   * The retry builds the request again from `info`, so when `info` is a `Request` with a body the
+   * body has already been consumed and the retry can fail. To keep the retry working, pass the URL as
+   * `info` and the body in `init`.
+   *
+   * @param info - The URL or `Request` to fetch. A relative URL is resolved against the `baseUrl` of the fetcher.
+   * @param init - The standard `fetch` options for the request.
+   * @param authParams - The `scope` and `audience` to request the access token for.
+   * @returns The response from the underlying `fetch` implementation.
+   * @throws {UseDpopNonceError} If the server rejects the request for a missing or stale DPoP nonce and sends no new nonce to retry with, or the retry is rejected too.
+   */
   public fetchWithAuth(
     info: RequestInfo | URL,
     init?: RequestInit,

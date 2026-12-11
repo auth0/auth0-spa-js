@@ -167,6 +167,9 @@ export class Auth0Client {
   private readonly userCache: ICache = new InMemoryCache().enclosedCache;
 
   /**
+   * The client for the My Account API, which lets the logged-in user manage their own
+   * authentication methods and connected accounts.
+   *
    * @category Sub-clients
    */
   public readonly myAccount: MyAccountApiClient;
@@ -267,6 +270,8 @@ export class Auth0Client {
   }
 
   /**
+   * @param options - The client options. `domain` and `clientId` are required.
+   *
    * @category Constructor
    */
   constructor(options: Auth0ClientOptions) {
@@ -623,8 +628,12 @@ export class Auth0Client {
    * that was started by the user like a button click, for example,
    * otherwise the popup will be blocked in most browsers.
    *
-   * @param options
-   * @param config
+   * @param options - The login options. Use `authorizationParams` to customize the `/authorize` request.
+   * @param config - The popup settings: `timeoutInSeconds` for how long to wait for the popup to respond, or `popup` to supply an already-created popup window.
+   * @returns A promise that resolves once the user has logged in and the tokens are stored. Use `getUser` to read the user.
+   * @throws {PopupOpenError} If the popup could not be opened, for example because the browser blocked it.
+   * @throws {PopupCancelledError} If the user closes the popup before login completes.
+   * @throws {PopupTimeoutError} If the popup does not respond before the timeout. The timeout covers only the wait for the popup response, not the token exchange that follows.
    *
    * @category Authentication
    */
@@ -699,7 +708,8 @@ export class Auth0Client {
    * Returns the user information if available (decoded
    * from the `id_token`).
    *
-   * @typeparam TUser The type to return, has to extend {@link User}.
+   * @typeParam TUser The type to return, has to extend {@link User}.
+   * @returns The user decoded from the ID token, or `undefined` if there is no logged-in user or the session ceiling has been reached.
    *
    * @category User Profile
    */
@@ -719,6 +729,8 @@ export class Auth0Client {
    * ```
    *
    * Returns all claims from the id_token if available.
+   *
+   * @returns The ID token claims, or `undefined` if there is no logged-in user or the session ceiling has been reached.
    *
    * @category User Profile
    */
@@ -741,7 +753,10 @@ export class Auth0Client {
    * provided as arguments. Random and secure `state` and `nonce`
    * parameters will be auto-generated.
    *
-   * @param options
+   * Call `handleRedirectCallback` on the callback page to complete the login.
+   *
+   * @param options - The redirect options: `authorizationParams` to customize the `/authorize` request, `appState` to persist state through the redirect, `fragment` to append to the URL, and `openUrl` to handle the redirect yourself.
+   * @returns A promise that resolves once the redirect has been started. With the default behavior the browser leaves the page.
    *
    * @category Authentication
    */
@@ -784,6 +799,16 @@ export class Auth0Client {
    * call `handleRedirectCallback` to handle success and error
    * responses from Auth0. If the response is successful, results
    * will be valid according to their expiration times.
+   *
+   * The returned type depends on the flow that started the redirect: a login
+   * started with `loginWithRedirect` returns a {@link RedirectLoginResult},
+   * and an account connection started with `connectAccountWithRedirect`
+   * returns a {@link ConnectAccountRedirectResult}. Use `response_type` to
+   * tell them apart.
+   *
+   * @typeParam TAppState - The type of the application state persisted through the redirect.
+   * @param url - The callback URL, including the query string. Defaults to `window.location.href`.
+   * @returns The result of the login or the account connection, including any `appState` passed to the original redirect call.
    *
    * @category Authentication
    */
@@ -975,7 +1000,8 @@ export class Auth0Client {
    * using a private tab, despite having previously logged in. As a workaround, use `getTokenSilently` instead
    * and handle the possible `login_required` error [as shown in the readme](https://github.com/auth0/auth0-spa-js#creating-the-client).
    *
-   * @param options
+   * @param options - The options passed to `getTokenSilently`.
+   * @returns A promise that resolves once the check is done. Errors from `getTokenSilently` are not thrown, so use `isAuthenticated` or `getUser` to find out whether the user is logged in.
    *
    * @category Authentication
    */
@@ -1011,7 +1037,8 @@ export class Auth0Client {
   /**
    * Fetches a new access token and returns the response from the /oauth/token endpoint, omitting the refresh token.
    *
-   * @param options
+   * @param options - The options for the call. `detailedResponse` must be `true`.
+   * @returns The response from the /oauth/token endpoint. Resolves to `undefined` when the session ceiling has been reached, or when `cacheMode` is `cache-only` and nothing is cached. Other failures, such as a missing refresh token when `useRefreshTokensFallback` is disabled (`MissingRefreshTokenError`), reject the promise.
    *
    * @category Tokens
    */
@@ -1022,7 +1049,8 @@ export class Auth0Client {
   /**
    * Fetches a new access token and returns it.
    *
-   * @param options
+   * @param options - The options for the call.
+   * @returns The access token. Resolves to `undefined` when the session ceiling has been reached, or when `cacheMode` is `cache-only` and nothing is cached. Other failures, such as a missing refresh token when `useRefreshTokensFallback` is disabled (`MissingRefreshTokenError`), reject the promise.
    *
    * @category Tokens
    */
@@ -1250,8 +1278,12 @@ export class Auth0Client {
    * parameters will be auto-generated. If the response is successful,
    * results will be valid according to their expiration times.
    *
-   * @param options
-   * @param config
+   * @param options - The login options. Use `authorizationParams` to customize the `/authorize` request.
+   * @param config - The popup settings: `timeoutInSeconds` for how long to wait for the popup to respond, or `popup` to supply an already-created popup window.
+   * @returns The access token for the requested audience and scope.
+   * @throws {PopupOpenError} If the popup could not be opened, for example because the browser blocked it.
+   * @throws {PopupCancelledError} If the user closes the popup before login completes.
+   * @throws {PopupTimeoutError} If the popup does not respond before the timeout. The timeout covers only the wait for the popup response, not the token exchange that follows.
    *
    * @category Tokens
    */
@@ -1299,6 +1331,8 @@ export class Auth0Client {
    *
    * Returns `true` if there's valid information stored,
    * otherwise returns `false`.
+   *
+   * @returns `true` if a user is available from the ID token in the cache, otherwise `false`.
    *
    * @category Authentication
    */
@@ -1435,7 +1469,8 @@ export class Auth0Client {
    * If the `federated` option is specified it also clears the Identity Provider session.
    * [Read more about how Logout works at Auth0](https://auth0.com/docs/logout).
    *
-   * @param options
+   * @param options - The logout options: `logoutParams` for the `/v2/logout` request, and `openUrl` to handle the redirect yourself or `false` to skip it.
+   * @returns A promise that resolves once the local session is cleared and the redirect has been started. With the default behavior the browser leaves the page. When `openUrl` is `false` it resolves after the local session is cleared without any redirect, so the Auth0 session is not cleared.
    *
    * @category Authentication
    */
@@ -2166,9 +2201,9 @@ export class Auth0Client {
   }
 
   /**
-   * @deprecated Use `loginWithCustomTokenExchange()` instead. This method will be removed in the next major version.
-   *
    * Exchanges an external subject token for Auth0 tokens.
+   *
+   * @deprecated Use `loginWithCustomTokenExchange()` instead. This method will be removed in the next major version.
    *
    * @param {CustomTokenExchangeOptions} options - The options required to perform the token exchange.
    * @returns {Promise<TokenEndpointResponse>} A promise that resolves to the token endpoint response.
@@ -2204,10 +2239,11 @@ export class Auth0Client {
    *
    * It requires enabling the {@link Auth0ClientOptions.useDpop} option.
    *
-   * @param nonce The nonce value.
    * @param id    The identifier of a nonce: if absent, it will get the nonce
    *              used for requests to Auth0. Otherwise, it will be used to
    *              select a specific non-Auth0 nonce.
+   * @returns The current nonce, or `undefined` if none has been stored yet.
+   * @throws {Error} If the `useDpop` option is not enabled.
    *
    * @category Advanced
    */
@@ -2241,6 +2277,10 @@ export class Auth0Client {
    *
    * It requires enabling the {@link Auth0ClientOptions.useDpop} option.
    *
+   * @param params - The proof inputs: the `url` and HTTP `method` of the request being signed, the `accessToken` it carries, and an optional server-provided `nonce`.
+   * @returns The DPoP proof, to send in the `DPoP` header of the request.
+   * @throws {Error} If the `useDpop` option is not enabled.
+   *
    * @category Advanced
    */
   public generateDpopProof(params: {
@@ -2258,9 +2298,13 @@ export class Auth0Client {
    * Returns a new `Fetcher` class that will contain a `fetchWithAuth()` method.
    * This is a drop-in replacement for the Fetch API's `fetch()` method, but will
    * handle certain authentication logic for you, like building the proper auth
-   * headers or managing DPoP nonces and retries automatically.
+   * headers or managing DPoP nonces and retries automatically. To send DPoP proofs, enable
+   * the `useDpop` option and also pass a `dpopNonceId`, otherwise no proof is added.
    *
    * Check the `EXAMPLES.md` file for a deeper look into this method.
+   *
+   * @param config - The fetcher settings: `baseUrl` to resolve relative URLs, `fetch` to use a custom fetch implementation, `getAccessToken` to supply tokens yourself, and `dpopNonceId` to select the DPoP nonce to use.
+   * @returns A `Fetcher` whose `fetchWithAuth()` calls your API with an access token attached.
    *
    * @category Advanced
    */
@@ -2291,13 +2335,7 @@ export class Auth0Client {
    * You must enable `Offline Access` from the Connection Permissions settings to be able to use the connection with Connected Accounts.
    *
    * @template TAppState - The application state to persist through the transaction.
-   * @param {RedirectConnectAccountOptions<TAppState>} options - Options for the connect account redirect flow.
-   * @param   {string} options.connection - The name of the connection to link (e.g. 'google-oauth2').
-   * @param   {string[]} [options.scopes] - Array of scopes to request from the Identity Provider during the connect account flow.
-   * @param   {AuthorizationParams} [options.authorization_params] - Additional authorization parameters for the request to the upstream IdP.
-   * @param   {string} [options.redirectUri] - The URI to redirect back to after connecting the account.
-   * @param   {TAppState} [options.appState] - Application state to persist through the transaction.
-   * @param   {(url: string) => Promise<void>} [options.openUrl] - Custom function to open the URL.
+   * @param options - The options for the connect account redirect flow. `connection` is required. The other options are `scopes`, `authorization_params`, `redirectUri`, `appState` and `openUrl`.
    *
    * @returns {Promise<void>} Resolves when the redirect is initiated.
    * @throws {MyAccountApiError} If the connect request to the My Account API fails.
