@@ -16,7 +16,7 @@ export type ResponseHeaders =
 export type CustomFetchMinimalOutput = {
   /** The HTTP status code of the response. */
   status: number;
-  /** The headers of the response. */
+  /** The headers of the response. When they are a plain object, the keys must be lowercase, such as `www-authenticate` and `dpop-nonce`, or the fetcher does not see them and does not store the nonce or retry. */
   headers: ResponseHeaders;
 };
 
@@ -287,7 +287,8 @@ export class Fetcher<TOutput extends CustomFetchMinimalOutput> {
    * access token is a DPoP token, it also adds the DPoP proof. The two settings alone do not
    * guarantee it: a token provider that returns a `Bearer` token gets no proof. If the server
    * answers with a `use_dpop_nonce` error and sends a new nonce in the `DPoP-Nonce` header,
-   * it stores the nonce and retries the request once.
+   * it stores the nonce and retries the request once. A custom `fetch` that returns the headers as a
+   * plain object must use lowercase keys, such as `www-authenticate` and `dpop-nonce`.
    *
    * @param info - The URL or `Request` to fetch. A relative URL is resolved against the `baseUrl` of the fetcher.
    * @param init - The standard `fetch` options for the request.
