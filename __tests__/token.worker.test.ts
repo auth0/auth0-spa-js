@@ -1124,6 +1124,107 @@ describe('token worker', () => {
       expect(mockFetch).not.toHaveBeenCalled();
     });
 
+    describe('with keep (user switch)', () => {
+      const send = (data: any) => {
+        const { messageRouter } = require('../src/worker/token.worker');
+        return new Promise<any>(resolve =>
+          messageRouter({ data, ports: [{ postMessage: resolve }] })
+        );
+      };
+
+      const tokenRequest = (
+        grant_type: string,
+        audience: string,
+        scope: string,
+        useMrrt = false
+      ) =>
+        send({
+          fetchUrl: TOKEN_ENDPOINT,
+          fetchOptions: { method: 'POST', body: JSON.stringify({ grant_type }) },
+          auth: { audience, scope },
+          useMrrt
+        });
+
+      const seed = (
+        refresh_token: string,
+        audience: string,
+        scope: string,
+        useMrrt = false
+      ) => {
+        mockFetch.mockReturnValueOnce(
+          Promise.resolve({
+            ok: true,
+            json: () => ({ refresh_token }),
+            headers: new Headers()
+          })
+        );
+        return tokenRequest('authorization_code', audience, scope, useMrrt);
+      };
+
+      const mockEmptyTokenResponse = () =>
+        mockFetch.mockReturnValueOnce(
+          Promise.resolve({ ok: true, json: () => ({}), headers: new Headers() })
+        );
+
+      const sentRefreshToken = (callIndex: number) =>
+        JSON.parse(mockFetch.mock.calls[callIndex][1].body).refresh_token;
+
+      it('keeps the token stored under the kept key and drops the others', async () => {
+        await seed('rt_user_a_api2', 'api2', 'openid');
+        await seed('rt_user_b', 'default', 'openid');
+
+        const ack = await send({
+          type: 'clear',
+          keep: { audience: 'default', scope: 'openid' }
+        });
+        expect(ack).toEqual({ ok: true });
+
+        // The previous user's token for api2 is gone.
+        const dropped = await tokenRequest('refresh_token', 'api2', 'openid');
+        expect(dropped.json.error).toBe('missing_refresh_token');
+
+        // The kept token still works.
+        mockEmptyTokenResponse();
+        await tokenRequest('refresh_token', 'default', 'openid');
+        expect(mockFetch).toHaveBeenCalledTimes(3);
+        expect(sentRefreshToken(2)).toBe('rt_user_b');
+      });
+
+      it('keeps latest_refresh_token under MRRT when it holds the kept token', async () => {
+        await seed('rt_user_a', 'api2', 'openid', true);
+        await seed('rt_user_b', 'default', 'openid', true);
+
+        await send({
+          type: 'clear',
+          keep: { audience: 'default', scope: 'openid' }
+        });
+
+        // api2 has no entry of its own any more, so MRRT falls back to
+        // latest_refresh_token, which must be the new user's.
+        mockEmptyTokenResponse();
+        await tokenRequest('refresh_token', 'api2', 'openid', true);
+        expect(mockFetch).toHaveBeenCalledTimes(3);
+        expect(sentRefreshToken(2)).toBe('rt_user_b');
+      });
+
+      it('clears everything when no token is stored under the kept key', async () => {
+        await seed('rt_user_a', 'api2', 'openid', true);
+
+        await send({
+          type: 'clear',
+          keep: { audience: 'default', scope: 'openid' }
+        });
+
+        // Neither the per-audience entry nor the MRRT slot survives.
+        const own = await tokenRequest('refresh_token', 'api2', 'openid', true);
+        expect(own.json.error).toBe('missing_refresh_token');
+
+        const mrrt = await tokenRequest('refresh_token', 'api3', 'openid', true);
+        expect(mrrt.json.error).toBe('missing_refresh_token');
+        expect(mockFetch).toHaveBeenCalledTimes(1);
+      });
+    });
+
     it('clear is idempotent — back-to-back clears each ACK', async () => {
       const { messageRouter } = require('../src/worker/token.worker');
 
