@@ -1950,6 +1950,22 @@ export class Auth0Client {
           // Different user detected - clear cached tokens
           await this.cacheManager.clear(this.options.clientId);
           this.userCache.remove(CACHE_KEY_ID_TOKEN_SUFFIX);
+
+          // The worker holds refresh tokens outside cacheManager and has
+          // already stored the new user's token from this exchange, so drop
+          // only the previous user's entries.
+          if (this.worker) {
+            await sendMessage(
+              {
+                type: 'clear',
+                keep: {
+                  audience: options.audience || DEFAULT_AUDIENCE,
+                  scope: scopesToRequest || options.scope
+                }
+              },
+              this.worker
+            );
+          }
         }
       }
 

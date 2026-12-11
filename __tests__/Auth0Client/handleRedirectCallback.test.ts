@@ -31,7 +31,13 @@ import {
 } from '../constants';
 
 import { DEFAULT_AUTH0_CLIENT } from '../../src/constants';
-import { Auth0Client, ConnectError, GenericError, MfaRequiredError } from '../../src';
+import {
+  Auth0Client,
+  ConnectError,
+  GenericError,
+  MfaRequiredError,
+  MissingRefreshTokenError
+} from '../../src';
 import { CompleteResponse } from '../../src/myaccount';
 
 jest.mock('es-cookie');
@@ -705,6 +711,119 @@ describe('Auth0Client', () => {
 
       // Verify cache was NOT cleared
       expect(auth0['cacheManager'].clear).not.toHaveBeenCalled();
+    });
+
+    describe('with refresh tokens in the web worker', () => {
+      const switchToUser2 = () =>
+        mockVerify.mockReturnValueOnce({
+          claims: { sub: 'user2', exp: Date.now() / 1000 + 86400 },
+          user: { sub: 'user2' }
+        });
+
+      const refreshTokensSent = () =>
+        mockFetch.mock.calls
+          .map(([, init]) => new URLSearchParams(init.body))
+          .filter(body => body.get('grant_type') === 'refresh_token')
+          .map(body => body.get('refresh_token'));
+
+      it("drops the previous user's refresh tokens from the worker", async () => {
+        const auth0 = setup({ useRefreshTokens: true });
+        expect(auth0['worker']).toBeDefined();
+
+        // User 1 logs in for the default audience and for api2.
+        await loginWithRedirect(auth0, undefined, {
+          token: { response: { refresh_token: 'rt_user1' } }
+        });
+        await loginWithRedirect(
+          auth0,
+          { authorizationParams: { audience: 'api2' } },
+          { token: { response: { refresh_token: 'rt_user1_api2' } } }
+        );
+
+        // User 2 logs in on the same client without logging out.
+        switchToUser2();
+        await loginWithRedirect(auth0, undefined, {
+          token: { response: { refresh_token: 'rt_user2' } }
+        });
+
+        // A refresh for api2 must not use user 1's refresh token.
+        await expect(
+          auth0.getTokenSilently({
+            authorizationParams: { audience: 'api2' },
+            cacheMode: 'off'
+          })
+        ).rejects.toThrow(MissingRefreshTokenError);
+        expect(refreshTokensSent()).not.toContain('rt_user1_api2');
+
+        // User 2's own refresh token still works.
+        mockFetch.mockResolvedValueOnce(
+          fetchResponse(true, {
+            id_token: TEST_ID_TOKEN,
+            access_token: TEST_ACCESS_TOKEN,
+            expires_in: 86400
+          })
+        );
+        await auth0.getTokenSilently({ cacheMode: 'off' });
+        expect(refreshTokensSent()).toEqual(['rt_user2']);
+      });
+
+      it('keeps refresh tokens for other audiences when the same user logs in again', async () => {
+        const auth0 = setup({ useRefreshTokens: true });
+
+        await loginWithRedirect(
+          auth0,
+          { authorizationParams: { audience: 'api2' } },
+          { token: { response: { refresh_token: 'rt_user1_api2' } } }
+        );
+        await loginWithRedirect(auth0, undefined, {
+          token: { response: { refresh_token: 'rt_user1' } }
+        });
+
+        mockFetch.mockResolvedValueOnce(
+          fetchResponse(true, {
+            id_token: TEST_ID_TOKEN,
+            access_token: TEST_ACCESS_TOKEN,
+            expires_in: 86400
+          })
+        );
+        await auth0.getTokenSilently({
+          authorizationParams: { audience: 'api2' },
+          cacheMode: 'off'
+        });
+        expect(refreshTokensSent()).toEqual(['rt_user1_api2']);
+      });
+
+      it("keeps the new user's refresh token when the transaction has no audience", async () => {
+        const auth0 = setup({ useRefreshTokens: true });
+
+        await loginWithRedirect(auth0, undefined, {
+          token: { response: { refresh_token: 'rt_user1' } }
+        });
+
+        // The worker stores the token under the default audience when none
+        // is given, so the user-switch clear must keep that same key.
+        const transactionManager = auth0['transactionManager'];
+        const getTransaction = transactionManager.get.bind(transactionManager);
+        jest.spyOn(transactionManager, 'get').mockImplementationOnce(() => {
+          const { audience, ...transaction } = getTransaction();
+          return transaction;
+        });
+
+        switchToUser2();
+        await loginWithRedirect(auth0, undefined, {
+          token: { response: { refresh_token: 'rt_user2' } }
+        });
+
+        mockFetch.mockResolvedValueOnce(
+          fetchResponse(true, {
+            id_token: TEST_ID_TOKEN,
+            access_token: TEST_ACCESS_TOKEN,
+            expires_in: 86400
+          })
+        );
+        await auth0.getTokenSilently({ cacheMode: 'off' });
+        expect(refreshTokensSent()).toEqual(['rt_user2']);
+      });
     });
   });
 });
