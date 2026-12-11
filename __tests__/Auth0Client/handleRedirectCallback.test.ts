@@ -792,6 +792,38 @@ describe('Auth0Client', () => {
         });
         expect(refreshTokensSent()).toEqual(['rt_user1_api2']);
       });
+
+      it("keeps the new user's refresh token when the transaction has no audience", async () => {
+        const auth0 = setup({ useRefreshTokens: true });
+
+        await loginWithRedirect(auth0, undefined, {
+          token: { response: { refresh_token: 'rt_user1' } }
+        });
+
+        // The worker stores the token under the default audience when none
+        // is given, so the user-switch clear must keep that same key.
+        const transactionManager = auth0['transactionManager'];
+        const getTransaction = transactionManager.get.bind(transactionManager);
+        jest.spyOn(transactionManager, 'get').mockImplementationOnce(() => {
+          const { audience, ...transaction } = getTransaction();
+          return transaction;
+        });
+
+        switchToUser2();
+        await loginWithRedirect(auth0, undefined, {
+          token: { response: { refresh_token: 'rt_user2' } }
+        });
+
+        mockFetch.mockResolvedValueOnce(
+          fetchResponse(true, {
+            id_token: TEST_ID_TOKEN,
+            access_token: TEST_ACCESS_TOKEN,
+            expires_in: 86400
+          })
+        );
+        await auth0.getTokenSilently({ cacheMode: 'off' });
+        expect(refreshTokensSent()).toEqual(['rt_user2']);
+      });
     });
   });
 });
