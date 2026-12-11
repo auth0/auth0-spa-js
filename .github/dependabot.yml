@@ -5,6 +5,9 @@ updates:
     schedule:
       interval: "daily"
     groups:
+      sdk-actions:
+        patterns:
+          - "auth0/sdk-actions*"
       codeql:
         patterns:
           - "github/codeql-action*"
