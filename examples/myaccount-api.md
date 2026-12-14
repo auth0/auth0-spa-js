@@ -194,23 +194,25 @@ const challenge = await auth0.myAccount.enrollmentChallenge({
 
 // 2. Verify: set the new password
 try {
-  const method = await auth0.myAccount.enrollmentVerify({
+  await auth0.myAccount.enrollmentVerify({
     type: 'password',
     location: challenge.location,
     auth_session: challenge.auth_session,
     new_password: newPassword // from your password form
   });
-  // method.id is the password's ID, e.g. 'password|pwd_…'
+  // To look up or delete the password later, get its ID from
+  // getAuthenticationMethods('password')
 } catch (err) {
   if (!(err instanceof MyAccountApiError)) throw err;
-  // err.detail says why, e.g. 'Password is too weak',
-  // 'Password has previously been used' or 'Invalid auth_session'
+  // err.detail says why, e.g. 'Password is too weak' or
+  // 'Invalid or expired session'. For a policy failure,
+  // err.validation_errors lists the rules the password broke.
 }
 ```
 
-The `auth_session` is short-lived and works only once. If verify fails because it's invalid or expired, start again.
+The `auth_session` is short-lived and works only once. After any failed verify, including a password the policy rejects, call `enrollmentChallenge()` again before the user retries.
 
-Passwords can't be changed with `updateAuthenticationMethod()`; use the two steps above. To remove a password, delete it. This needs the `delete:me:authentication_methods` scope (and `read:me:authentication_methods` to look up the ID). The user must have another primary authentication method, such as a passkey, or the API rejects the request.
+Passwords can't be changed with `updateAuthenticationMethod()`; use the two steps above. To remove a password, delete it. This needs the `delete:me:authentication_methods` scope (and `read:me:authentication_methods` to look up the ID). The API rejects the request unless the user has another primary authentication method, such as a passkey, and the database connection doesn't require a password.
 
 ```js
 const [password] = await auth0.myAccount.getAuthenticationMethods('password');
