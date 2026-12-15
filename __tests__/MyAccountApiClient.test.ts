@@ -810,7 +810,7 @@ describe('MyAccountApiClient', () => {
       'Password is too common',
       'Password has previously been used',
       'Password contains user information',
-      'Invalid auth_session'
+      'Invalid or expired session'
     ])('throws MyAccountApiError with detail "%s" when password verify is rejected', async detail => {
       mockFetcher.fetchWithAuth = jest.fn().mockResolvedValue({
         ok: false,
