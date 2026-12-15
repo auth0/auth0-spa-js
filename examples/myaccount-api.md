@@ -174,17 +174,54 @@ await auth0.myAccount.enrollmentVerify({
 
 #### Password
 
+> [!NOTE]
+> Password management through the My Account API is currently in [Early Access](https://auth0.com/docs/troubleshoot/product-lifecycle/product-release-stages#early-access). The feature must be enabled for your tenant.
+
+Users can set a password, change it, or remove it. The same two steps set a first password and change an existing one, and both need the `create:me:authentication_methods` scope. This works only for database connections, and not when the connection has self-service password changes disabled.
+
 ```js
+import { MyAccountApiError } from '@auth0/auth0-spa-js';
+
+// 1. Start: returns the connection's password policy
 const challenge = await auth0.myAccount.enrollmentChallenge({
   type: 'password'
+  // Optional: connection (the database connection name) and
+  // identity_user_id (the identity to update, if the user has linked accounts)
 });
 
-await auth0.myAccount.enrollmentVerify({
-  type: 'password',
-  location: challenge.location,
-  auth_session: challenge.auth_session,
-  new_password: 'newSecurePassword123!'
-});
+// TypeScript needs this check before you can use challenge.policy
+if (challenge.type === 'password') {
+  // Use challenge.policy to show the rules while the user types, e.g.
+  // challenge.policy.complexity.min_length or challenge.policy.history.size
+}
+
+// 2. Verify: set the new password
+try {
+  await auth0.myAccount.enrollmentVerify({
+    type: 'password',
+    location: challenge.location,
+    auth_session: challenge.auth_session,
+    new_password: newPassword // from your password form
+  });
+  // To look up or delete the password later, get its ID from
+  // getAuthenticationMethods('password')
+} catch (err) {
+  if (!(err instanceof MyAccountApiError)) throw err;
+  // err.detail says why, e.g. 'Password is too weak' or
+  // 'Invalid or expired session'. For a policy failure,
+  // err.validation_errors lists the rules the password broke.
+}
+```
+
+The `auth_session` is short-lived and works only once. After any failed verify, including a password the policy rejects, call `enrollmentChallenge()` again before the user retries.
+
+Passwords can't be changed with `updateAuthenticationMethod()`; use the two steps above. To remove a password, delete it. This needs the `delete:me:authentication_methods` scope (and `read:me:authentication_methods` to look up the ID). The API rejects the request unless the user has another primary authentication method, such as a passkey, and the database connection doesn't require a password.
+
+```js
+const [password] = await auth0.myAccount.getAuthenticationMethods('password');
+if (password) {
+  await auth0.myAccount.deleteAuthenticationMethod(password.id);
+}
 ```
 
 <a id="profile"></a>

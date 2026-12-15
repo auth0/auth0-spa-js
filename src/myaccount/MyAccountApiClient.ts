@@ -45,6 +45,7 @@ export type {
  * - MFA factors
  * - Authentication methods (passkeys, phone, email, TOTP) - list, get, update, delete
  * - Authentication method enrollment (challenge and verify)
+ * - Passwords (Early Access) - set or change through enrollment, and delete
  *
  * @category Clients
  */
@@ -181,7 +182,8 @@ export class MyAccountApiClient {
 
   /**
    * Start the enrollment of an authentication method for the current user.
-   * The response shape varies by type.
+   * The response shape varies by type. Its `type` always matches `options.type`,
+   * so you can use it to narrow the response.
    *
    * @param options - Enrollment challenge options specifying the factor type and any type-specific fields
    * @returns A promise that resolves to the enrollment challenge response (shape varies by type)
@@ -200,9 +202,13 @@ export class MyAccountApiClient {
     );
 
     const raw = await this._handleResponse(res);
-    const location = res.headers.get('location') ?? '';
+    // Resolve a relative Location against the API URL, so enrollmentVerify()
+    // calls the My Account API rather than the app's own origin.
+    const header = res.headers.get('location');
+    const location = header ? new URL(header, this.apiBase).href : '';
     const id = decodeURIComponent(location.split('/').pop() || '');
-    return { ...raw, id, location };
+    // The API doesn't return `type`, so copy it from the request.
+    return { ...raw, type: options.type, id, location };
   }
 
   /**
