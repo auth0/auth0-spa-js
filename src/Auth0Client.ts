@@ -126,6 +126,7 @@ import {
 } from './fetcher';
 import { MyAccountApiClient } from './myaccount';
 import { MfaApiClient } from './mfa';
+import { MfaGrantTypes } from './mfa/constants';
 import { PasskeyApiClient, PasskeyGetTokenError } from './passkey';
 import type { PasskeyCredentialResponse } from './passkey/types';
 import { AuthClient as Auth0AuthJsClient } from '@auth0/auth0-auth-js';
@@ -1952,6 +1953,17 @@ export class Auth0Client {
   ) {
     const { nonceIn, organization, scopesToRequest, max_age } =
       additionalParameters || {};
+    // Online refresh tokens don't rotate, so the worker keeps the stored one
+    // when a refresh or an MFA step-up returns none. A login doesn't keep it:
+    // it may belong to the previous user.
+    const preserveRefreshToken =
+      this.onlineAccess &&
+      [
+        'refresh_token',
+        MfaGrantTypes.OTP,
+        MfaGrantTypes.OOB,
+        MfaGrantTypes.RECOVERY_CODE
+      ].includes(options.grant_type);
     try {
       const authResult = await oauthToken(
         {
@@ -1962,7 +1974,7 @@ export class Auth0Client {
           timeout: this.httpTimeoutMs,
           useMrrt: this.options.useMrrt,
           dpop: this.dpop,
-          preserveRefreshToken: this.onlineAccess,
+          preserveRefreshToken,
           ...options,
           scope: scopesToRequest || options.scope,
         },
@@ -1976,9 +1988,10 @@ export class Auth0Client {
         max_age
       );
 
-      // When logging in with authorization_code, check if a different user is authenticating
+      // On every login, check if a different user is authenticating
       // If so, clear the cache to prevent tokens from multiple users coexisting
-      if (options.grant_type === 'authorization_code') {
+      // A refresh continues the current session, so it isn't checked
+      if (options.grant_type !== 'refresh_token') {
         const existingIdToken = await this._getIdTokenFromCache();
 
         if (existingIdToken?.decodedToken?.claims?.sub &&

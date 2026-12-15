@@ -19,3 +19,7 @@ auth0.logout({
   }
 });
 ```
+
+### Switching users
+
+Call `logout()` before a different user logs in on the same browser. If a different user logs in without it, the SDK clears the previous user's tokens from its cache, but their Auth0 session stays active until `logout()`, so silent authentication can still return that user.
