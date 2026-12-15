@@ -189,8 +189,11 @@ const challenge = await auth0.myAccount.enrollmentChallenge({
   // identity_user_id (the identity to update, if the user has linked accounts)
 });
 
-// Use challenge.policy to show the rules while the user types, e.g.
-// challenge.policy.complexity.min_length or challenge.policy.history.size
+// TypeScript needs this check before you can use challenge.policy
+if (challenge.type === 'password') {
+  // Use challenge.policy to show the rules while the user types, e.g.
+  // challenge.policy.complexity.min_length or challenge.policy.history.size
+}
 
 // 2. Verify: set the new password
 try {
