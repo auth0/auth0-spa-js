@@ -2300,7 +2300,9 @@ export class Auth0Client {
    * This is a drop-in replacement for the Fetch API's `fetch()` method, but will
    * handle certain authentication logic for you, like building the proper auth
    * headers or managing DPoP nonces and retries automatically. To send DPoP proofs, enable
-   * the `useDpop` option and also pass a `dpopNonceId`. Without a `dpopNonceId` no proof is added. If you pass a `dpopNonceId`
+   * the `useDpop` option and also pass a `dpopNonceId`. Without a `dpopNonceId` no proof is added. The access token must also be
+   * a DPoP token: a string returned by `getAccessToken` is treated as one when `dpopNonceId` is set, but a token response needs
+   * `token_type` set to `DPoP`, and one with `Bearer` gets no proof even when both settings are on. If you pass a `dpopNonceId`
    * while `useDpop` is disabled and the access token is used as a DPoP token, `fetchWithAuth()` throws before it sends the request.
    *
    * Check the `EXAMPLES.md` file for a deeper look into this method.
