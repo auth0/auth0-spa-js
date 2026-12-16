@@ -10,6 +10,9 @@ import { getLockManager } from '../lock';
 import { AnonymousSessionCacheManager } from './AnonymousSessionCacheManager';
 
 /**
+ * The options for getting an anonymous access token: the `audience` and `scope` to request.
+ * The session token is managed by the SDK, so you cannot pass it.
+ *
  * @category Tokens & Users
  */
 export type AnonymousGetTokenSilentlyOptions = Omit<
@@ -45,6 +48,12 @@ export class AnonymousSessionApiClient {
   private readonly lockManager: ILockManager;
   private readonly clientId: string;
 
+  /**
+   * @param authJsClient - The auth-js anonymous session client to wrap.
+   * @param clientId - The client ID of the application.
+   * @param cacheMode - Where to store the session: `localStorage` (the default) or `memory`.
+   * @param lockManager - The lock used to serialize token renewals. Defaults to the SDK's lock manager.
+   */
   constructor(
     private authJsClient: AnonymousSessionClient,
     clientId: string,
@@ -58,6 +67,9 @@ export class AnonymousSessionApiClient {
 
   /**
    * Creates a new anonymous session and persists the tokens locally.
+   *
+   * @param options - Optional settings for the session, such as the `audience` and `scope` to request.
+   * @returns The new anonymous session, including its session token and access token.
    */
   async createSession(
     options?: CreateAnonymousSessionOptions
@@ -84,6 +96,8 @@ export class AnonymousSessionApiClient {
    * cache is cleared and an `AnonymousSessionError` with code `session_expired` is
    * thrown — call `createSession()` to start a new session.
    *
+   * @param options - Optional `audience` and `scope` to get the access token for.
+   * @returns The anonymous access token, with its expiry and scope.
    * @throws {AnonymousSessionError} with code `session_expired` if the session token has expired.
    */
   async getTokenSilently(
@@ -160,6 +174,8 @@ export class AnonymousSessionApiClient {
    * Mints a short-lived transfer ticket (30s single-use JWE) for linking the
    * anonymous session during `loginWithRedirect()`. Returns `null` if no session
    * is active or the request fails — callers must never be blocked from login.
+   *
+   * @returns The transfer token, or `null` if there is no active session or the request fails.
    */
   async mintTransferToken(): Promise<string | null> {
     const stored = this.cache.getSessionToken();
@@ -169,6 +185,8 @@ export class AnonymousSessionApiClient {
 
   /**
    * Ends the anonymous session and clears all locally stored tokens.
+   *
+   * @returns A promise that resolves once the session has ended and the local tokens are cleared.
    */
   async logout(): Promise<void> {
     await this.authJsClient.logout();
@@ -177,6 +195,8 @@ export class AnonymousSessionApiClient {
 
   /**
    * Returns true if a session token exists in the local cache.
+   *
+   * @returns `true` if a session token is stored locally, otherwise `false`.
    */
   hasSession(): boolean {
     return !!this.cache.getSessionToken()?.sessionToken;
@@ -185,6 +205,8 @@ export class AnonymousSessionApiClient {
   /**
    * Always returns `null` in EA — session tokens are issued as opaque JWEs and
    * cannot be decoded client-side. Reserved for future JWT format support.
+   *
+   * @returns Always `null`.
    */
   getClaims(): null {
     return null;
