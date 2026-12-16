@@ -9,6 +9,7 @@ import { expect } from '@jest/globals';
 import {
   assertPostFn,
   assertUrlEquals,
+  fetchResponse,
   loginWithPopupFn,
   setupFn
 } from './helpers';
@@ -36,7 +37,7 @@ import {
   DEFAULT_AUTH0_CLIENT,
   DEFAULT_POPUP_CONFIG_OPTIONS
 } from '../../src/constants';
-import { GenericError } from '../../src/errors';
+import { GenericError, MissingRefreshTokenError } from '../../src/errors';
 
 jest.mock('es-cookie');
 jest.mock('../../src/jwt');
@@ -912,6 +913,69 @@ describe('Auth0Client', () => {
         expect(new URL(url).searchParams.has('anon_transfer_token')).toBe(
           false
         );
+      });
+    });
+
+    describe('user switch with refresh tokens in the web worker', () => {
+      const refreshTokensSent = () =>
+        mockFetch.mock.calls
+          .map(([, init]) => new URLSearchParams(init.body))
+          .filter(body => body.get('grant_type') === 'refresh_token')
+          .map(body => body.get('refresh_token'));
+
+      it("drops the previous user's refresh tokens and keeps the new user's for the login's audience and scope", async () => {
+        const auth0 = setup({ useRefreshTokens: true });
+        expect(auth0['worker']).toBeDefined();
+
+        // User 1 logs in for the default audience and for api2.
+        await loginWithPopup(auth0, undefined, undefined, {
+          token: { response: { refresh_token: 'rt_user1' } }
+        });
+        await loginWithPopup(
+          auth0,
+          { authorizationParams: { audience: 'api2' } },
+          undefined,
+          { token: { response: { refresh_token: 'rt_user1_api2' } } }
+        );
+
+        // User 2 logs in, without a page reload, for a non-default audience
+        // with an extra scope.
+        mockVerify.mockReturnValueOnce({
+          claims: { sub: 'user2', exp: Date.now() / 1000 + 86400 },
+          user: { sub: 'user2' }
+        });
+        await loginWithPopup(
+          auth0,
+          { authorizationParams: { audience: 'api3', scope: 'read:data' } },
+          undefined,
+          { token: { response: { refresh_token: 'rt_user2_api3' } } }
+        );
+
+        // Both of user 1's refresh tokens are gone.
+        await expect(
+          auth0.getTokenSilently({ cacheMode: 'off' })
+        ).rejects.toThrow(MissingRefreshTokenError);
+        await expect(
+          auth0.getTokenSilently({
+            authorizationParams: { audience: 'api2' },
+            cacheMode: 'off'
+          })
+        ).rejects.toThrow(MissingRefreshTokenError);
+        expect(refreshTokensSent()).toEqual([]);
+
+        // User 2's refresh token is kept under the login's audience and scope.
+        mockFetch.mockResolvedValueOnce(
+          fetchResponse(true, {
+            id_token: TEST_ID_TOKEN,
+            access_token: TEST_ACCESS_TOKEN,
+            expires_in: 86400
+          })
+        );
+        await auth0.getTokenSilently({
+          authorizationParams: { audience: 'api3', scope: 'read:data' },
+          cacheMode: 'off'
+        });
+        expect(refreshTokensSent()).toEqual(['rt_user2_api3']);
       });
     });
   });

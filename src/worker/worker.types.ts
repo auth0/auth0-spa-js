@@ -36,6 +36,16 @@ export type WorkerRevokeTokenMessage = Omit<WorkerTokenMessage, 'auth'> & {
 
 export type WorkerClearMessage = {
   type: 'clear';
+  /**
+   * When set, the worker keeps the refresh token stored under this
+   * audience/scope (and any other entry holding the same token) and drops
+   * everything else. Used on user switch, where the new user's refresh token
+   * is already in the store by the time the switch is detected.
+   */
+  keep?: {
+    audience: string;
+    scope: string;
+  };
 };
 
 export type WorkerMessage =

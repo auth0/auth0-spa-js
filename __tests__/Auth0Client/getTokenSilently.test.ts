@@ -3301,4 +3301,75 @@ describe('Auth0Client', () => {
       expect(releaseLockSpy).toHaveBeenCalledWith(iframeLockKey);
     });
   });
+
+  describe('user switch during silent auth with refresh tokens in the web worker', () => {
+    const refreshTokensSent = () =>
+      mockFetch.mock.calls
+        .map(([, init]) => new URLSearchParams(init.body))
+        .filter(body => body.get('grant_type') === 'refresh_token')
+        .map(body => body.get('refresh_token'));
+
+    it("drops the previous user's refresh tokens and keeps the new user's under the default audience", async () => {
+      const auth0 = setup({
+        useRefreshTokens: true,
+        useRefreshTokensFallback: true
+      });
+      expect(auth0['worker']).toBeDefined();
+
+      // User 1 logs in for api2 only, so the default audience has no
+      // refresh token.
+      await loginWithRedirect(
+        auth0,
+        { authorizationParams: { audience: 'api2' } },
+        { token: { response: { refresh_token: 'rt_user1_api2' } } }
+      );
+
+      // User 2 signs in from another tab. Silent auth for the default
+      // audience (none set on the client or the call) has no refresh token,
+      // so it falls back to the iframe and gets user 2.
+      jest.spyOn(<any>utils, 'runIframe').mockResolvedValue({
+        code: TEST_CODE,
+        state: TEST_STATE
+      });
+      mockVerify.mockReturnValueOnce({
+        claims: { sub: 'user2', exp: Date.now() / 1000 + 86400 },
+        user: { sub: 'user2' }
+      });
+      mockFetch.mockResolvedValueOnce(
+        fetchResponse(true, {
+          id_token: TEST_ID_TOKEN,
+          refresh_token: 'rt_user2',
+          access_token: TEST_ACCESS_TOKEN,
+          expires_in: 86400
+        })
+      );
+      await auth0.getTokenSilently({ cacheMode: 'off' });
+      expect(utils.runIframe).toHaveBeenCalledTimes(1);
+
+      // User 2's refresh token is kept under the default audience.
+      mockFetch.mockResolvedValueOnce(
+        fetchResponse(true, {
+          id_token: TEST_ID_TOKEN,
+          access_token: TEST_ACCESS_TOKEN,
+          expires_in: 86400
+        })
+      );
+      await auth0.getTokenSilently({ cacheMode: 'off' });
+      expect(refreshTokensSent()).toEqual(['rt_user2']);
+
+      // User 1's refresh token for api2 is gone, so silent auth goes back to
+      // the iframe instead of refreshing with it.
+      (utils.runIframe as jest.Mock).mockRejectedValueOnce(
+        new GenericError('consent_required', 'Consent required')
+      );
+      await expect(
+        auth0.getTokenSilently({
+          authorizationParams: { audience: 'api2' },
+          cacheMode: 'off'
+        })
+      ).rejects.toThrow('Consent required');
+      expect(utils.runIframe).toHaveBeenCalledTimes(2);
+      expect(refreshTokensSent()).toEqual(['rt_user2']);
+    });
+  });
 });
