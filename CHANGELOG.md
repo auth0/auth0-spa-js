@@ -1,5 +1,18 @@
 # Change Log
 
+## [v2.32.0](https://github.com/auth0/auth0-spa-js/tree/v2.32.0) (2026-12-16)
+[Full Changelog](https://github.com/auth0/auth0-spa-js/compare/v2.31.0...v2.32.0)
+
+**Changed**
+- docs: improve JSDoc for handleRedirectCallback, option types and overloads [\#1851](https://github.com/auth0/auth0-spa-js/pull/1851) ([cschetan77](https://github.com/cschetan77))
+- feat: upgrade @auth0/auth0-auth-js to 1.19.0 [\#1877](https://github.com/auth0/auth0-spa-js/pull/1877) ([yogeshchoudhary147](https://github.com/yogeshchoudhary147))
+
+**Fixed**
+- fix: clear previous user's refresh tokens from the worker on user switch [\#1872](https://github.com/auth0/auth0-spa-js/pull/1872) ([yogeshchoudhary147](https://github.com/yogeshchoudhary147))
+- fix(myaccount): set challenge type and document password management [\#1869](https://github.com/auth0/auth0-spa-js/pull/1869) ([siddhikotak](https://github.com/siddhikotak))
+
+**Note:** an empty, missing or malformed `domain` now throws when the client is created, instead of failing on the first request.
+
 ## [v2.31.0](https://github.com/auth0/auth0-spa-js/tree/v2.31.0) (2026-12-01)
 [Full Changelog](https://github.com/auth0/auth0-spa-js/compare/v2.30.0...v2.31.0)
 
