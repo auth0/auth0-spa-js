@@ -1,5 +1,12 @@
 # Change Log
 
+## [v2.32.0](https://github.com/auth0/auth0-spa-js/tree/v2.32.0) (2026-12-16)
+[Full Changelog](https://github.com/auth0/auth0-spa-js/compare/v2.31.0...v2.32.0)
+
+**Added**
+- fix: upgrade @auth0/auth0-auth-js to 1.19.0 [\#1877](https://github.com/auth0/auth0-spa-js/pull/1877) ([yogeshchoudhary147](https://github.com/yogeshchoudhary147))
+- fix(myaccount): set challenge type and document password management [\#1869](https://github.com/auth0/auth0-spa-js/pull/1869) ([siddhikotak](https://github.com/siddhikotak))
+
 ## [v2.31.0](https://github.com/auth0/auth0-spa-js/tree/v2.31.0) (2026-12-01)
 [Full Changelog](https://github.com/auth0/auth0-spa-js/compare/v2.30.0...v2.31.0)
 
