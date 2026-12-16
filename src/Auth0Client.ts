@@ -757,7 +757,7 @@ export class Auth0Client {
    * Call `handleRedirectCallback` on the callback page to complete the login.
    *
    * @param options - The redirect options: `authorizationParams` to customize the `/authorize` request, `appState` to persist state through the redirect, `fragment` to append to the URL, and `openUrl` to handle the redirect yourself.
-   * @returns A promise that resolves once the redirect has been started. With the default behavior the browser leaves the page.
+   * @returns A promise that resolves once the redirect has been started. With the default behavior the browser leaves the page. When you pass `openUrl`, your callback decides what happens and the promise resolves after the callback completes, so no redirect starts unless the callback starts one.
    *
    * @category Authentication
    */
@@ -1039,7 +1039,7 @@ export class Auth0Client {
    * Fetches a new access token and returns the response from the /oauth/token endpoint, omitting the refresh token.
    *
    * @param options - The options for the call. `detailedResponse` must be `true`.
-   * @returns The response from the /oauth/token endpoint. Resolves to `undefined` when the session ceiling has been reached, or when `cacheMode` is `cache-only` and nothing is cached. Other failures, such as a missing refresh token when `useRefreshTokensFallback` is disabled (`MissingRefreshTokenError`), reject the promise.
+   * @returns The response from the /oauth/token endpoint. Resolves to `undefined` when the session ceiling has been reached, or when `cacheMode` is `cache-only` and there is no eligible cached access token. A cached token with less than 60 seconds left before it expires is not eligible. Other failures, such as a missing refresh token when `useRefreshTokensFallback` is disabled (`MissingRefreshTokenError`), reject the promise.
    *
    * @category Tokens
    */
@@ -1051,7 +1051,7 @@ export class Auth0Client {
    * Fetches a new access token and returns it.
    *
    * @param options - The options for the call.
-   * @returns The access token. Resolves to `undefined` when the session ceiling has been reached, or when `cacheMode` is `cache-only` and nothing is cached. Other failures, such as a missing refresh token when `useRefreshTokensFallback` is disabled (`MissingRefreshTokenError`), reject the promise.
+   * @returns The access token. Resolves to `undefined` when the session ceiling has been reached, or when `cacheMode` is `cache-only` and there is no eligible cached access token. A cached token with less than 60 seconds left before it expires is not eligible. Other failures, such as a missing refresh token when `useRefreshTokensFallback` is disabled (`MissingRefreshTokenError`), reject the promise.
    *
    * @category Tokens
    */
@@ -1471,7 +1471,7 @@ export class Auth0Client {
    * [Read more about how Logout works at Auth0](https://auth0.com/docs/logout).
    *
    * @param options - The logout options: `logoutParams` for the `/v2/logout` request, and `openUrl` to handle the redirect yourself or `false` to skip it.
-   * @returns A promise that resolves once the local session is cleared and the redirect has been started. With the default behavior the browser leaves the page. When `openUrl` is `false` it resolves after the local session is cleared without any redirect, so the Auth0 session is not cleared.
+   * @returns A promise that resolves once the local session is cleared and the redirect has been started. With the default behavior the browser leaves the page. When `openUrl` is `false` it resolves after the local session is cleared without any redirect, so the Auth0 session is not cleared. When you pass an `openUrl` callback, it decides what happens and the promise resolves after the callback completes, so the Auth0 session is cleared only if the callback performs the redirect.
    *
    * @category Authentication
    */
@@ -2300,7 +2300,8 @@ export class Auth0Client {
    * This is a drop-in replacement for the Fetch API's `fetch()` method, but will
    * handle certain authentication logic for you, like building the proper auth
    * headers or managing DPoP nonces and retries automatically. To send DPoP proofs, enable
-   * the `useDpop` option and also pass a `dpopNonceId`, otherwise no proof is added.
+   * the `useDpop` option and also pass a `dpopNonceId`. Without a `dpopNonceId` no proof is added. If you pass a `dpopNonceId`
+   * while `useDpop` is disabled and the access token is used as a DPoP token, `fetchWithAuth()` throws before it sends the request.
    *
    * Check the `EXAMPLES.md` file for a deeper look into this method.
    *
@@ -2338,7 +2339,7 @@ export class Auth0Client {
    * @template TAppState - The application state to persist through the transaction.
    * @param options - The options for the connect account redirect flow. `connection` is required. The other options are `scopes`, `authorization_params`, `redirectUri`, `appState` and `openUrl`.
    *
-   * @returns {Promise<void>} Resolves when the redirect is initiated.
+   * @returns {Promise<void>} Resolves when the redirect is initiated. When you pass `openUrl`, your callback decides what happens and the promise resolves after the callback completes.
    * @throws {MyAccountApiError} If the connect request to the My Account API fails.
    *
    * @category Connected Accounts

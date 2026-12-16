@@ -52,7 +52,7 @@ export type {
 export class MyAccountApiClient {
   /**
    * @param myAccountFetcher - The fetcher that calls the My Account API with an access token attached.
-   * @param apiBase - The identifier of the My Account API, which is also its base URL.
+   * @param apiBase - The identifier of the My Account API, which is also its base URL. It must end with a trailing slash because request paths are appended to it directly, for example `https://tenant.example.com/me/`.
    */
   constructor(
     private myAccountFetcher: Fetcher<Response>,
