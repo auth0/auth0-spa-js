@@ -394,6 +394,7 @@ export class Auth0Client {
     this.authJsClient = new Auth0AuthJsClient({
       domain: this.options.domain,
       clientId: this.options.clientId,
+      allowInsecureRequests: /^http:\/\//.test(this.options.domain)
     });
     this.mfa = new MfaApiClient(this.authJsClient.mfa, this);
     this.anonymous = new AnonymousSessionApiClient(

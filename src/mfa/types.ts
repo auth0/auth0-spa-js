@@ -14,8 +14,17 @@ export interface Authenticator {
   name?: string;
   /** ISO 8601 timestamp when created */
   createdAt?: string;
-  /** ISO 8601 timestamp of last authentication */
+  /**
+   * ISO 8601 timestamp of last authentication
+   * @deprecated Never populated. Use {@link Authenticator.lastAuthenticatedAt} instead.
+   */
   lastAuth?: string;
+  /** ISO 8601 timestamp of last authentication, when the API returns it */
+  lastAuthenticatedAt?: string;
+  /** Delivery channel of an out-of-band authenticator (for example `'sms'` or `'email'`) */
+  oobChannel?: OobChannel;
+  /** Masked phone number of an SMS or voice authenticator (for example `+XXXXXXXX1234`) */
+  phoneNumber?: string;
   /** Types of MFA challenges*/
   type?: string;
 }
