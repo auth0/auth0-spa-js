@@ -9,6 +9,7 @@ Enable secure token exchange between external identity providers and Auth0 using
 const auth0 = await createAuth0Client({
   domain: '<AUTH0_DOMAIN>',
   clientId: '<AUTH0_CLIENT_ID>',
+  useRefreshTokens: true, // See "Use Refresh Tokens" below
   authorizationParams: {
     audience: 'https://your-api.example.com'
   }
@@ -55,6 +56,14 @@ async function performTokenExchange() {
 ```
 
 > ⚠️ **Deprecated** — `exchangeToken()` will be removed in the next major version. Use `loginWithCustomTokenExchange()` instead.
+
+### Use Refresh Tokens
+
+`loginWithCustomTokenExchange()` gets tokens directly from `/oauth/token`, so it does **not** create an Auth0 session cookie. Without refresh tokens, `getTokenSilently()` gets new tokens through a hidden iframe that relies on that cookie, so once the access token expires it will either:
+- Fail with a `login_required` error (if no Auth0 session exists), or
+- Return tokens for a **different user** if another user's Auth0 session exists from an earlier redirect or popup login.
+
+To avoid this, set `useRefreshTokens: true` and leave `useRefreshTokensFallback` off (the default). If a different user may sign in on the same browser, call `logout()` first. See [Switching users](logging-out.md#switching-users).
 
 ### Required Auth0 Configuration
 

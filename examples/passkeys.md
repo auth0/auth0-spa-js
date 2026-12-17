@@ -47,6 +47,10 @@ const auth0 = await createAuth0Client({
 
 You must also enable **Refresh Token Rotation** in your Auth0 Dashboard under **Applications** > your app > **Settings** > **Refresh Token Rotation**.
 
+Leave `useRefreshTokensFallback` off (the default). If it's on, the SDK falls back to the iframe whenever a refresh token is missing, which brings back the risk above.
+
+A passkey login also doesn't end an earlier user's Auth0 session. If a different user may sign in on the same browser, call `logout()` first. See [Switching users](logging-out.md#switching-users).
+
 ### Signup with Passkey
 
 Register a new user with a passkey. The SDK handles the entire flow internally: requesting a challenge from Auth0, triggering the browser's WebAuthn credential creation ceremony, serializing the result, and exchanging it for tokens.
