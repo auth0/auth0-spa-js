@@ -63,7 +63,7 @@ async function performTokenExchange() {
 - Fail with a `login_required` error (if no Auth0 session exists), or
 - Return tokens for a **different user** if another user's Auth0 session exists from an earlier redirect or popup login.
 
-To avoid this, set `useRefreshTokens: true` and leave `useRefreshTokensFallback` off (the default). If a different user may sign in on the same browser, call `logout()` first. See [Switching users](logging-out.md#switching-users).
+To avoid this, set `useRefreshTokens: true` and leave `useRefreshTokensFallback` off (the default). This requires Rotating Refresh Tokens to be enabled for your Auth0 tenant; see [Refresh Tokens](refresh-tokens.md). If a different user may sign in on the same browser, call `logout()` first. See [Switching users](logging-out.md#switching-users).
 
 ### Required Auth0 Configuration
 

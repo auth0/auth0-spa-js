@@ -47,7 +47,7 @@ const auth0 = await createAuth0Client({
 
 You must also enable **Refresh Token Rotation** in your Auth0 Dashboard under **Applications** > your app > **Settings** > **Refresh Token Rotation**.
 
-Leave `useRefreshTokensFallback` off (the default). If it's on, the SDK falls back to the iframe whenever a refresh token is missing, which brings back the risk above.
+Leave `useRefreshTokensFallback` off (the default). If it's on, the SDK falls back to the iframe whenever a refresh token is missing or can't be used, which brings back the risk above.
 
 A passkey login also doesn't end an earlier user's Auth0 session. If a different user may sign in on the same browser, call `logout()` first. See [Switching users](logging-out.md#switching-users).
 
