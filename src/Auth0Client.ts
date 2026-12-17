@@ -126,7 +126,6 @@ import {
 } from './fetcher';
 import { MyAccountApiClient } from './myaccount';
 import { MfaApiClient } from './mfa';
-import { MfaGrantTypes } from './mfa/constants';
 import { PasskeyApiClient, PasskeyGetTokenError } from './passkey';
 import type { PasskeyCredentialResponse } from './passkey/types';
 import { AuthClient as Auth0AuthJsClient } from '@auth0/auth0-auth-js';
@@ -1950,17 +1949,6 @@ export class Auth0Client {
   ) {
     const { nonceIn, organization, scopesToRequest, max_age } =
       additionalParameters || {};
-    // Online refresh tokens don't rotate, so the worker keeps the stored one
-    // when a refresh or an MFA step-up returns none. A login doesn't keep it:
-    // it may belong to the previous user.
-    const preserveRefreshToken =
-      this.onlineAccess &&
-      [
-        'refresh_token',
-        MfaGrantTypes.OTP,
-        MfaGrantTypes.OOB,
-        MfaGrantTypes.RECOVERY_CODE
-      ].includes(options.grant_type);
     try {
       const authResult = await oauthToken(
         {
@@ -1971,7 +1959,7 @@ export class Auth0Client {
           timeout: this.httpTimeoutMs,
           useMrrt: this.options.useMrrt,
           dpop: this.dpop,
-          preserveRefreshToken,
+          preserveRefreshToken: this.onlineAccess,
           ...options,
           scope: scopesToRequest || options.scope,
         },

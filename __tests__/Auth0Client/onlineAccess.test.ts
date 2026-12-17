@@ -22,6 +22,7 @@ import {
 import { DEFAULT_AUDIENCE } from '../../src/constants';
 import {
   InvalidConfigurationError,
+  MfaRequiredError,
   MissingRefreshTokenError
 } from '../../src/errors';
 import { fetchResponse } from './helpers';
@@ -298,6 +299,50 @@ describe('Auth0Client', () => {
       ).resolves.toBeTruthy();
     });
 
+    it('preserves the ORT in the worker after an MFA step-up that returns none', async () => {
+      const auth0 = setup({
+        refreshTokenMode: 'online',
+        useRefreshTokens: true,
+        useDpop: true
+      } as any);
+
+      await loginWithRedirect(auth0, undefined, {
+        token: { response: { refresh_token: 'ort_user1' } }
+      });
+
+      // The refresh is refused with mfa_required, and the user completes MFA.
+      mockFetch.mockResolvedValueOnce(
+        fetchResponse(false, {
+          error: 'mfa_required',
+          error_description: 'Multifactor authentication required',
+          mfa_token: 'mfa-token'
+        })
+      );
+      await expect(
+        auth0.getTokenSilently({ cacheMode: 'off' })
+      ).rejects.toThrow(MfaRequiredError);
+      mockFetch.mockResolvedValueOnce(
+        fetchResponse(true, {
+          id_token: TEST_ID_TOKEN,
+          access_token: TEST_ACCESS_TOKEN,
+          expires_in: 86400
+        })
+      );
+      await auth0.mfa.verify({ mfaToken: 'mfa-token', otp: '123456' });
+
+      mockFetch.mockResolvedValueOnce(
+        fetchResponse(true, {
+          id_token: TEST_ID_TOKEN,
+          access_token: TEST_ACCESS_TOKEN,
+          expires_in: 86400
+        })
+      );
+      await auth0.getTokenSilently({ cacheMode: 'off' });
+      const [, refreshRequest] =
+        mockFetch.mock.calls[mockFetch.mock.calls.length - 1];
+      expect(String(refreshRequest.body)).toContain('ort_user1');
+    });
+
     it('rotates the stored refresh token when using rotating (offline) refresh tokens', async () => {
       const auth0 = setup({
         useRefreshTokens: true,
@@ -364,6 +409,44 @@ describe('Auth0Client', () => {
         auth0.getTokenSilently({ cacheMode: 'off' })
       ).rejects.toThrow(MissingRefreshTokenError);
       expect(JSON.stringify(mockFetch.mock.calls)).not.toContain('ort_user1');
+    });
+
+    it('keeps the refresh token in the worker when a login for the same audience fails', async () => {
+      const auth0 = setup({
+        refreshTokenMode: 'online',
+        useRefreshTokens: true,
+        useDpop: true
+      } as any);
+
+      await loginWithRedirect(auth0, undefined, {
+        token: { response: { refresh_token: 'ort_user1' } }
+      });
+
+      mockFetch.mockResolvedValueOnce(
+        fetchResponse(false, {
+          error: 'mfa_required',
+          error_description: 'Multifactor authentication required',
+          mfa_token: 'mfa-token'
+        })
+      );
+      await expect(
+        auth0.loginWithCustomTokenExchange({
+          subject_token: 'external-token',
+          subject_token_type: 'urn:acme:legacy-system-token'
+        })
+      ).rejects.toThrow(MfaRequiredError);
+
+      mockFetch.mockResolvedValueOnce(
+        fetchResponse(true, {
+          id_token: TEST_ID_TOKEN,
+          access_token: TEST_ACCESS_TOKEN,
+          expires_in: 86400
+        })
+      );
+      await auth0.getTokenSilently({ cacheMode: 'off' });
+      const [, refreshRequest] =
+        mockFetch.mock.calls[mockFetch.mock.calls.length - 1];
+      expect(String(refreshRequest.body)).toContain('ort_user1');
     });
   });
 

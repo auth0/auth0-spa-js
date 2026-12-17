@@ -196,10 +196,15 @@ const messageHandler = async ({
 
       setRefreshToken(json.refresh_token, audience, scope);
       delete json.refresh_token;
-    } else if (!preserveRefreshToken) {
+    } else if (
+      !preserveRefreshToken ||
+      (response.ok && body.grant_type !== 'refresh_token' && !body.mfa_token)
+    ) {
       // Offline rotating tokens: evict the stored RT so it can't be reused.
-      // Online (preserveRefreshToken=true) skips this — the ORT is non-rotating
-      // and the server never returns a replacement.
+      // Online (preserveRefreshToken=true) keeps it after a refresh, an MFA
+      // step-up or a failed request, as the ORT is non-rotating and the server
+      // never returns a replacement. A successful login that returns none still
+      // evicts it, since it may belong to the previous user.
       deleteRefreshToken(audience, scope);
     }
 
