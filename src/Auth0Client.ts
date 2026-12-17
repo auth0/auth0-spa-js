@@ -1088,9 +1088,6 @@ export class Auth0Client {
    * This method may use a web worker to perform the token call if the in-memory
    * cache is used.
    *
-   * If an `audience` value is given to this function, the SDK always falls
-   * back to using an iframe to make the token exchange.
-   *
    * Note that in all cases, falling back to an iframe requires access to
    * the `auth0` cookie.
    *
