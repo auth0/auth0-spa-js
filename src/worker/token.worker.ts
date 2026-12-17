@@ -9,6 +9,9 @@ import {
 } from './worker.types';
 
 let refreshTokens: Record<string, string> = {};
+// Keys whose stored token wasn't issued by the latest response for that key.
+// A user-switch clear must not keep their token: it may be the previous user's.
+const staleKeys = new Set<string>();
 let allowedBaseUrl: string | null = null;
 
 const cacheKey = (audience: string, scope: string) => `${audience}|${scope}`;
@@ -195,17 +198,16 @@ const messageHandler = async ({
       }
 
       setRefreshToken(json.refresh_token, audience, scope);
+      staleKeys.delete(cacheKey(audience, scope));
       delete json.refresh_token;
-    } else if (
-      !preserveRefreshToken ||
-      (response.ok && body.grant_type !== 'refresh_token' && !body.mfa_token)
-    ) {
+    } else if (!preserveRefreshToken) {
       // Offline rotating tokens: evict the stored RT so it can't be reused.
-      // Online (preserveRefreshToken=true) keeps it after a refresh, an MFA
-      // step-up or a failed request, as the ORT is non-rotating and the server
-      // never returns a replacement. A successful login that returns none still
-      // evicts it, since it may belong to the previous user.
       deleteRefreshToken(audience, scope);
+    } else {
+      // Online (preserveRefreshToken=true): the ORT is non-rotating and the
+      // server never returns a replacement, so keep it. This response didn't
+      // issue it, so a user-switch clear won't keep it.
+      staleKeys.add(cacheKey(audience, scope));
     }
 
     port.postMessage({
@@ -340,7 +342,9 @@ const messageRouter = (event: MessageEvent<WorkerMessage>) => {
 
   if ('type' in data && data.type === 'clear') {
     const kept =
-      data.keep && getRefreshToken(data.keep.audience, data.keep.scope);
+      data.keep &&
+      !staleKeys.has(cacheKey(data.keep.audience, data.keep.scope)) &&
+      getRefreshToken(data.keep.audience, data.keep.scope);
 
     // Keep every entry holding the kept token (its audience/scope key and,
     // under MRRT, latest_refresh_token); anything else is a previous user's.
