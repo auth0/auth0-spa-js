@@ -183,7 +183,7 @@ Users can set a password, change it, or remove it. The same two steps set a firs
 import { MyAccountApiError } from '@auth0/auth0-spa-js';
 
 // 1. Start: returns the connection's password policy
-const challenge = await auth0.myAccount.enrollmentChallenge({
+let challenge = await auth0.myAccount.enrollmentChallenge({
   type: 'password'
   // Optional: connection (the database connection name) and
   // identity_user_id (the identity to update, if the user has linked accounts)
@@ -210,6 +210,10 @@ try {
   // err.detail says why, e.g. 'Password is too weak' or
   // 'Invalid or expired session'. For a policy failure,
   // err.validation_errors lists the rules the password broke.
+
+  // The auth_session works only once, so get a new one before the user
+  // retries. Pass the same options as in step 1.
+  challenge = await auth0.myAccount.enrollmentChallenge({ type: 'password' });
 }
 ```
 
