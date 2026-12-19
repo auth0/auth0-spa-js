@@ -21,11 +21,11 @@ Using this setting will cause the SDK to automatically send the `offline_access`
 
 ### Refresh Token fallback
 
-In all cases where a refresh token is not available, the SDK falls back to the standard technique of using a hidden iframe with `prompt=none` to try and get a new access token and refresh token. This scenario would occur for example if you are using the in-memory cache and you have refreshed the page. In this case, any refresh token that was stored previously would be lost.
+When a refresh token is not available and `useRefreshTokensFallback` is `true`, the SDK falls back to the standard technique of using a hidden iframe with `prompt=none` to try and get a new access token and refresh token. This scenario would occur for example if you are using the in-memory cache and you have refreshed the page. In this case, any refresh token that was stored previously would be lost. By default `useRefreshTokensFallback` is `false`, and `getTokenSilently()` throws a `MissingRefreshTokenError` instead.
 
 If the fallback mechanism fails, a `login_required` error will be thrown and could be handled in order to put the user back through the authentication process.
 
-**Note**: This fallback mechanism does still require access to the Auth0 session cookie, so if third-party cookies are being blocked then this fallback will not work and the user must re-authenticate in order to get a new refresh token.
+**Note**: This fallback mechanism does still require access to the Auth0 session cookie, so if third-party cookies are being blocked then this fallback will not work and the user must re-authenticate in order to get a new refresh token. Because the iframe uses the Auth0 session, it can also return a different user than the one who logged in with a passkey or custom token exchange. See [Switching users](logging-out.md#switching-users).
 
 ### Using Multi-Resource Refresh Tokens
 

@@ -1207,6 +1207,51 @@ describe('token worker', () => {
         expect(sentRefreshToken(2)).toBe('rt_user_b');
       });
 
+      it("keeps the new user's online token when a failed request for the same key lands before the clear", async () => {
+        const onlineRequest = () =>
+          send({
+            fetchUrl: TOKEN_ENDPOINT,
+            fetchOptions: {
+              method: 'POST',
+              body: JSON.stringify({
+                grant_type: 'urn:ietf:params:oauth:grant-type:token-exchange'
+              })
+            },
+            auth: { audience: 'default', scope: 'openid' },
+            preserveRefreshToken: true
+          });
+
+        // User 2's login stores their token.
+        mockFetch.mockReturnValueOnce(
+          Promise.resolve({
+            ok: true,
+            json: () => ({ refresh_token: 'rt_user_b_online' }),
+            headers: new Headers()
+          })
+        );
+        await onlineRequest();
+
+        // An overlapping login for the same key fails.
+        mockFetch.mockReturnValueOnce(
+          Promise.resolve({
+            ok: false,
+            json: () => ({ error: 'access_denied' }),
+            headers: new Headers()
+          })
+        );
+        await onlineRequest();
+
+        await send({
+          type: 'clear',
+          keep: { audience: 'default', scope: 'openid' }
+        });
+
+        mockEmptyTokenResponse();
+        const refresh = await tokenRequest('refresh_token', 'default', 'openid');
+        expect(refresh.json.error).toBeUndefined();
+        expect(sentRefreshToken(2)).toBe('rt_user_b_online');
+      });
+
       it('clears everything when no token is stored under the kept key', async () => {
         await seed('rt_user_a', 'api2', 'openid', true);
 
