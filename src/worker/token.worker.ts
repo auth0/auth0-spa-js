@@ -204,10 +204,11 @@ const messageHandler = async ({
       // Offline rotating tokens: evict the stored RT so it can't be reused.
       deleteRefreshToken(audience, scope);
     } else if (response.ok) {
-      // Online (preserveRefreshToken=true): the ORT is non-rotating and the
-      // server never returns a replacement, so keep it. This response didn't
-      // issue it, so a user-switch clear won't keep it. A failed request
-      // leaves the key as it was.
+      // Online (preserveRefreshToken=true): the ORT is non-rotating and a
+      // refresh never returns a replacement, so keep it. A login can return
+      // none too: custom token exchange can't issue an ORT. This response
+      // didn't issue the stored token, so a user-switch clear won't keep it.
+      // A failed request leaves the key as it was.
       staleKeys.add(cacheKey(audience, scope));
     }
 

@@ -203,4 +203,58 @@ describe('Auth0Client', () => {
       }
     );
   });
+
+  // With MRRT one refresh token serves every audience, so a leftover token of
+  // user 1 could be used for any of them.
+  describe.each([
+    ['in the worker', {}],
+    ['in localStorage', { cacheLocation: 'localstorage' as const }]
+  ])('user switch with MRRT %s', (_, config) => {
+    it.each(logins)(
+      "%s by another user refreshes other audiences with the new user's token",
+      async (_, login) => {
+        const auth0 = setup({
+          useRefreshTokens: true,
+          useMrrt: true,
+          ...config
+        });
+        await loginWithRedirect(
+          auth0,
+          { authorizationParams: { audience: 'api-a' } },
+          {
+            token: { response: { access_token: 'at_a', refresh_token: 'rt_a' } }
+          }
+        );
+
+        verifyAs('user2');
+        await login(auth0);
+
+        expect(
+          await auth0.getTokenSilently({
+            authorizationParams: { audience: 'api-a' },
+            cacheMode: 'cache-only'
+          })
+        ).toBeUndefined();
+
+        // User 1's audience, and one nobody has used yet.
+        for (const audience of ['api-a', 'api-c']) {
+          // MRRT checks that the response grants every scope asked for.
+          mockFetch.mockResolvedValueOnce(
+            fetchResponse(true, {
+              id_token: TEST_ID_TOKEN,
+              access_token: `at_${audience}`,
+              scope: 'openid profile email offline_access',
+              expires_in: 86400
+            })
+          );
+          await auth0.getTokenSilently({
+            authorizationParams: { audience },
+            cacheMode: 'off'
+          });
+          expect(sentBodies().pop()).toContain('rt_b');
+        }
+        expect(sentBodies().join()).not.toContain('rt_a');
+      }
+    );
+  });
 });
