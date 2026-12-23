@@ -1992,15 +1992,15 @@ export class Auth0Client {
           // user's under the same key, so drop all of them.
           if (this.worker) {
             await sendMessage(
-              this.onlineAccess
-                ? { type: 'clear' }
-                : {
-                    type: 'clear',
-                    keep: {
+              {
+                type: 'clear',
+                keep: this.onlineAccess
+                  ? undefined
+                  : {
                       audience: options.audience || DEFAULT_AUDIENCE,
                       scope: scopesToRequest || options.scope
                     }
-                  },
+              },
               this.worker
             );
           }
