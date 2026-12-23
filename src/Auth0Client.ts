@@ -1985,18 +1985,22 @@ export class Auth0Client {
           await this.cacheManager.clear(this.options.clientId);
           this.userCache.remove(CACHE_KEY_ID_TOKEN_SUFFIX);
 
-          // The worker holds refresh tokens outside cacheManager and has
-          // already stored the new user's token from this exchange, so drop
-          // only the previous user's entries.
+          // The worker holds refresh tokens outside cacheManager. Offline, it
+          // has already stored the new user's token from this exchange, so
+          // drop only the previous user's entries. Online, a login can return
+          // no token (custom token exchange never does) and leave the previous
+          // user's under the same key, so drop all of them.
           if (this.worker) {
             await sendMessage(
-              {
-                type: 'clear',
-                keep: {
-                  audience: options.audience || DEFAULT_AUDIENCE,
-                  scope: scopesToRequest || options.scope
-                }
-              },
+              this.onlineAccess
+                ? { type: 'clear' }
+                : {
+                    type: 'clear',
+                    keep: {
+                      audience: options.audience || DEFAULT_AUDIENCE,
+                      scope: scopesToRequest || options.scope
+                    }
+                  },
               this.worker
             );
           }

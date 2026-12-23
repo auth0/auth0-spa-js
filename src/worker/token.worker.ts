@@ -9,9 +9,6 @@ import {
 } from './worker.types';
 
 let refreshTokens: Record<string, string> = {};
-// Keys whose stored token wasn't issued by the latest response for that key.
-// A user-switch clear must not keep their token: it may be the previous user's.
-const staleKeys = new Set<string>();
 let allowedBaseUrl: string | null = null;
 
 const cacheKey = (audience: string, scope: string) => `${audience}|${scope}`;
@@ -198,18 +195,12 @@ const messageHandler = async ({
       }
 
       setRefreshToken(json.refresh_token, audience, scope);
-      staleKeys.delete(cacheKey(audience, scope));
       delete json.refresh_token;
     } else if (!preserveRefreshToken) {
       // Offline rotating tokens: evict the stored RT so it can't be reused.
+      // Online (preserveRefreshToken=true) skips this — the ORT is non-rotating
+      // and the server never returns a replacement.
       deleteRefreshToken(audience, scope);
-    } else if (response.ok) {
-      // Online (preserveRefreshToken=true): the ORT is non-rotating and a
-      // refresh never returns a replacement, so keep it. A login can return
-      // none too: custom token exchange can't issue an ORT. This response
-      // didn't issue the stored token, so a user-switch clear won't keep it.
-      // A failed request leaves the key as it was.
-      staleKeys.add(cacheKey(audience, scope));
     }
 
     port.postMessage({
@@ -344,9 +335,7 @@ const messageRouter = (event: MessageEvent<WorkerMessage>) => {
 
   if ('type' in data && data.type === 'clear') {
     const kept =
-      data.keep &&
-      !staleKeys.has(cacheKey(data.keep.audience, data.keep.scope)) &&
-      getRefreshToken(data.keep.audience, data.keep.scope);
+      data.keep && getRefreshToken(data.keep.audience, data.keep.scope);
 
     // Keep every entry holding the kept token (its audience/scope key and,
     // under MRRT, latest_refresh_token); anything else is a previous user's.

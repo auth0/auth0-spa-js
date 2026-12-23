@@ -492,56 +492,41 @@ describe('Auth0Client', () => {
       expect(String(refreshRequest.body)).toContain('ort_user1');
     });
 
-    it("keeps the new user's refresh token after a refresh that returned none", async () => {
+    it("clears the new user's refresh token too, so they sign in again", async () => {
       const auth0 = setup({
         refreshTokenMode: 'online',
         useRefreshTokens: true,
         useDpop: true
       } as any);
 
-      await loginWithRedirect(auth0, undefined, {
-        token: { response: { refresh_token: 'ort_user1' } }
-      });
-
-      // An online refresh returns no refresh token.
-      mockFetch.mockResolvedValueOnce(
-        fetchResponse(true, {
-          id_token: TEST_ID_TOKEN,
-          access_token: TEST_ACCESS_TOKEN,
-          expires_in: 86400
-        })
+      await loginWithRedirect(
+        auth0,
+        { authorizationParams: { audience: 'api-a' } },
+        { token: { response: { refresh_token: 'ort_user1' } } }
       );
-      await auth0.getTokenSilently({ cacheMode: 'off' });
 
-      // User 2 logs in for the same audience and gets a refresh token.
+      // User 2 logs in on the same page and gets a refresh token. A login can
+      // return none, so the worker can't tell whose token it holds and a user
+      // switch clears all of them.
       mockVerify.mockReturnValue({
         claims: { sub: 'user2', exp: Date.now() / 1000 + 86400 },
         user: { sub: 'user2' }
       });
-      mockFetch.mockResolvedValueOnce(
-        fetchResponse(true, {
-          id_token: TEST_ID_TOKEN,
-          access_token: TEST_ACCESS_TOKEN,
-          refresh_token: 'ort_user2',
-          expires_in: 86400
-        })
+      await loginWithRedirect(
+        auth0,
+        { authorizationParams: { audience: 'api-b' } },
+        { token: { response: { refresh_token: 'ort_user2' } } }
       );
-      await auth0.loginWithCustomTokenExchange({
-        subject_token: 'external-token',
-        subject_token_type: 'urn:acme:legacy-system-token'
-      });
 
-      mockFetch.mockResolvedValueOnce(
-        fetchResponse(true, {
-          id_token: TEST_ID_TOKEN,
-          access_token: TEST_ACCESS_TOKEN,
-          expires_in: 86400
-        })
-      );
-      await auth0.getTokenSilently({ cacheMode: 'off' });
-      const [, refreshRequest] =
-        mockFetch.mock.calls[mockFetch.mock.calls.length - 1];
-      expect(String(refreshRequest.body)).toContain('ort_user2');
+      for (const audience of ['api-a', 'api-b']) {
+        await expect(
+          auth0.getTokenSilently({
+            authorizationParams: { audience },
+            cacheMode: 'off'
+          })
+        ).rejects.toThrow(MissingRefreshTokenError);
+      }
+      expect(JSON.stringify(mockFetch.mock.calls)).not.toContain('ort_user');
     });
   });
 
