@@ -6,12 +6,10 @@ on:
       - opened
       - edited
       - reopened
+      - synchronize
 
 permissions:
   contents: read
-
-env:
-  NODE_VERSION: 24
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -22,19 +20,5 @@ jobs:
     name: Lint PR Title
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Setup Node
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-          cache-dependency-path: .github/actions/lint-pr-title/package-lock.json
-
-      - name: Install action dependencies
-        run: npm ci
-        working-directory: .github/actions/lint-pr-title
-
       - name: Lint PR Title
-        uses: ./.github/actions/lint-pr-title
+        uses: auth0/sdk-actions/common/lint-pr-title@7fef9c2f186a9802e62777d217d797722f953c29 # v0.3.0
