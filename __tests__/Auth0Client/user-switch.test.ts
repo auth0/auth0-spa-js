@@ -207,9 +207,9 @@ describe('Auth0Client', () => {
   // With MRRT one refresh token serves every audience, so a leftover token of
   // user 1 could be used for any of them.
   describe.each([
-    ['in the worker', {}],
-    ['in localStorage', { cacheLocation: 'localstorage' as const }]
-  ])('user switch with MRRT %s', (_, config) => {
+    ['in the worker', {}, true],
+    ['in localStorage', { cacheLocation: 'localstorage' as const }, false]
+  ])('user switch with MRRT %s', (_, config, usesWorker) => {
     it.each(logins)(
       "%s by another user refreshes other audiences with the new user's token",
       async (_, login) => {
@@ -218,6 +218,7 @@ describe('Auth0Client', () => {
           useMrrt: true,
           ...config
         });
+        expect(Boolean(auth0['worker'])).toBe(usesWorker);
         await loginWithRedirect(
           auth0,
           { authorizationParams: { audience: 'api-a' } },
