@@ -106,7 +106,8 @@
   },
   "files": [
     "src",
-    "dist"
+    "dist",
+    "skills"
   ],
   "repository": {
     "type": "git",
