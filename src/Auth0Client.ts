@@ -1087,9 +1087,6 @@ export class Auth0Client {
    * This method may use a web worker to perform the token call if the in-memory
    * cache is used.
    *
-   * If an `audience` value is given to this function, the SDK always falls
-   * back to using an iframe to make the token exchange.
-   *
    * Note that in all cases, falling back to an iframe requires access to
    * the `auth0` cookie.
    *
@@ -1976,9 +1973,10 @@ export class Auth0Client {
         max_age
       );
 
-      // When logging in with authorization_code, check if a different user is authenticating
+      // On every login, check if a different user is authenticating
       // If so, clear the cache to prevent tokens from multiple users coexisting
-      if (options.grant_type === 'authorization_code') {
+      // A refresh continues the current session, so it isn't checked
+      if (options.grant_type !== 'refresh_token') {
         const existingIdToken = await this._getIdTokenFromCache();
 
         if (existingIdToken?.decodedToken?.claims?.sub &&
@@ -1987,17 +1985,21 @@ export class Auth0Client {
           await this.cacheManager.clear(this.options.clientId);
           this.userCache.remove(CACHE_KEY_ID_TOKEN_SUFFIX);
 
-          // The worker holds refresh tokens outside cacheManager and has
-          // already stored the new user's token from this exchange, so drop
-          // only the previous user's entries.
+          // The worker holds refresh tokens outside cacheManager. Offline, it
+          // has already stored the new user's token from this exchange, so
+          // drop only the previous user's entries. Online, a login can return
+          // no token (custom token exchange never does) and leave the previous
+          // user's under the same key, so drop all of them.
           if (this.worker) {
             await sendMessage(
               {
                 type: 'clear',
-                keep: {
-                  audience: options.audience || DEFAULT_AUDIENCE,
-                  scope: scopesToRequest || options.scope
-                }
+                keep: this.onlineAccess
+                  ? undefined
+                  : {
+                      audience: options.audience || DEFAULT_AUDIENCE,
+                      scope: scopesToRequest || options.scope
+                    }
               },
               this.worker
             );
