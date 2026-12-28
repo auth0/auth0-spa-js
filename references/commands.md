@@ -60,14 +60,10 @@ npm run test:watch:integration
 ## Lint
 
 ```bash
-# ESLint over src/ — covers .jsx and .js ONLY (eslint --ext .jsx,.js src/).
-# TypeScript files are NOT linted here: editing a .ts file and running
-# `npm run lint` passes regardless of errors in it.
+# ESLint over src/ (eslint src, config in eslint.config.mjs): the
+# typescript-eslint and eslint-plugin-security recommended rules.
+# Errors fail the run; `any` and security findings are warnings.
 npm run lint
-
-# Security lint (eslint-plugin-security, separate config) — this is the
-# run that covers .ts files (eslint ./src --ext ts).
-npm run lint:security
 ```
 
 ## Bundle / ES-level checks

@@ -7,7 +7,7 @@ import { Cacheable, ICache, MaybePromise } from './shared';
 export class InMemoryCache {
   /** The cache object, with `set`, `get`, `remove` and `allKeys`. */
   public enclosedCache: ICache = (function () {
-    let cache: Record<string, unknown> = {};
+    const cache: Record<string, unknown> = {};
 
     return {
       set<T = Cacheable>(key: string, entry: T) {

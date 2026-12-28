@@ -148,7 +148,7 @@ export class MfaApiClient {
     } catch (error: unknown) {
       if (error instanceof Auth0JsMfaListAuthenticatorsError) {
         throw new MfaListAuthenticatorsError(
-          error.cause?.error!,
+          error.cause?.error as string,
           error.message
         );
       }
@@ -195,7 +195,7 @@ export class MfaApiClient {
     } catch (error: unknown) {
       if (error instanceof Auth0JsMfaEnrollmentError) {
         throw new MfaEnrollmentError(
-          error.cause?.error!,
+          error.cause?.error as string,
           error.message
         );
       }
@@ -254,7 +254,7 @@ export class MfaApiClient {
     } catch (error: unknown) {
       if (error instanceof Auth0JsMfaChallengeError) {
         throw new MfaChallengeError(
-          error.cause?.error!,
+          error.cause?.error as string,
           error.message
         );
       }

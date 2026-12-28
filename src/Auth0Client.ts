@@ -44,8 +44,7 @@ import {
   MfaRequiredError,
   MissingRefreshTokenError,
   MissingScopesError,
-  PopupOpenError,
-  TimeoutError
+  PopupOpenError
 } from './errors';
 
 import {
@@ -99,7 +98,7 @@ import {
   RevokeRefreshTokenOptions
 } from './global';
 
-// @ts-ignore
+// @ts-expect-error: the worker is bundled by Rollup and imported from its .ts path
 import TokenWorker from './worker/token.worker.ts';
 import { sendMessage } from './worker/worker.utils';
 import { CacheKeyManifest } from './cache/key-manifest';
@@ -972,7 +971,6 @@ export class Auth0Client {
         // new identity.
         await this.anonymous.getTokenSilently();
       } catch (e) {
-        // eslint-disable-next-line no-console
         console.debug('[auth0-spa-js] Anonymous session creation failed', e);
       }
     }
@@ -1237,6 +1235,7 @@ export class Auth0Client {
       authorizationParams: AuthorizationParams & { scope: string };
     }
   ): Promise<GetTokenSilentlyVerboseResponse> {
+    // eslint-disable-next-line no-useless-catch -- the catch below documents the expected errors
     try {
       await this.loginWithPopup({
         authorizationParams: options.authorizationParams

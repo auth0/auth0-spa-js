@@ -29,7 +29,7 @@ export class LocalStorageCache implements ICache {
       const payload = JSON.parse(json) as T;
       return payload;
       /* c8 ignore next 3 */
-    } catch (e) {
+    } catch {
       return;
     }
   }

@@ -9,7 +9,7 @@ interface ClientStorageOptions {
  * Defines a type that handles storage to/from a storage location
  */
 export type ClientStorage = {
-  get<T extends Object>(key: string): T | undefined;
+  get<T>(key: string): T | undefined;
   save(key: string, value: any, options?: ClientStorageOptions): void;
   remove(key: string, options?: ClientStorageOptions): void;
 };
@@ -18,7 +18,7 @@ export type ClientStorage = {
  * A storage protocol for marshalling data to/from cookies
  */
 export const CookieStorage = {
-  get<T extends Object>(key: string) {
+  get<T>(key: string) {
     const value = Cookies.get(key);
 
     if (typeof value === 'undefined') {
@@ -50,7 +50,7 @@ export const CookieStorage = {
   },
 
   remove(key: string, options?: ClientStorageOptions) {
-    let cookieAttributes: Cookies.CookieAttributes = {};
+    const cookieAttributes: Cookies.CookieAttributes = {};
 
     if (options?.cookieDomain) {
       cookieAttributes.domain = options.cookieDomain;
@@ -70,7 +70,7 @@ const LEGACY_PREFIX = '_legacy_';
  * See: https://web.dev/samesite-cookie-recipes/#handling-incompatible-clients
  */
 export const CookieStorageWithLegacySameSite = {
-  get<T extends Object>(key: string) {
+  get<T>(key: string) {
     const value = CookieStorage.get<T>(key);
 
     if (value) {
@@ -104,7 +104,7 @@ export const CookieStorageWithLegacySameSite = {
   },
 
   remove(key: string, options?: ClientStorageOptions) {
-    let cookieAttributes: Cookies.CookieAttributes = {};
+    const cookieAttributes: Cookies.CookieAttributes = {};
 
     if (options?.cookieDomain) {
       cookieAttributes.domain = options.cookieDomain;
@@ -120,7 +120,7 @@ export const CookieStorageWithLegacySameSite = {
  * A storage protocol for marshalling data to/from session storage
  */
 export const SessionStorage = {
-  get<T extends Object>(key: string) {
+  get<T>(key: string) {
     /* c8 ignore next 3 */
     if (typeof sessionStorage === 'undefined') {
       return;

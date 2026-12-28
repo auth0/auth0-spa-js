@@ -389,6 +389,5 @@ if (process.env.NODE_ENV === 'test') {
   module.exports = { messageHandler, revokeMessageHandler, messageRouter };
   /* c8 ignore next 4  */
 } else {
-  // @ts-ignore
   addEventListener('message', messageRouter);
 }

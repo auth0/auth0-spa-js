@@ -13,7 +13,6 @@ import type {
   EnrollmentChallengeResponse,
   EnrollmentVerifyOptions,
   UserProfile,
-  ProfileFieldPolicy,
   GetUserProfileOptions,
   UpdateUserProfileRequest
 } from './types';

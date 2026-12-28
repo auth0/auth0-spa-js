@@ -38,14 +38,14 @@ export class TransactionManager {
     this.storageKey = `${TRANSACTION_STORAGE_KEY_PREFIX}.${this.clientId}`;
   }
 
-  public create<T extends Object = LoginTransaction>(transaction: T) {
+  public create<T extends object = LoginTransaction>(transaction: T) {
     this.storage.save(this.storageKey, transaction, {
       daysUntilExpire: 1,
       cookieDomain: this.cookieDomain
     });
   }
 
-  public get<T extends Object = LoginTransaction>(): T | undefined {
+  public get<T extends object = LoginTransaction>(): T | undefined {
     return this.storage.get(this.storageKey);
   }
 

@@ -4,7 +4,7 @@ Read when writing or reviewing code so it matches the project's conventions.
 
 ## Linter & formatter
 
-- **ESLint** over `src/`: `npm run lint` — but this covers `.jsx` and `.js` only (`eslint --ext .jsx,.js src/`). TypeScript files are **not** linted by it; editing a `.ts` file and running `npm run lint` passes regardless. `.ts` coverage comes from `npm run lint:security` (eslint-plugin-security, `eslint ./src --ext ts`).
+- **ESLint** over `src/`: `npm run lint` (flat config in `eslint.config.mjs`) — `typescript-eslint` and `eslint-plugin-security` recommended rules. Errors fail the run; `no-explicit-any` and the security rules are warnings, so new code should avoid adding more.
 - **Prettier** (`.prettierrc`): single quotes, no trailing commas, arrow-parens avoided, 80-column width.
 
 ## Naming

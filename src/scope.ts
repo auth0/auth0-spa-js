@@ -35,7 +35,7 @@ export const injectDefaultScopes = (authScopes: string | Record<string, string> 
     return { [DEFAULT_AUDIENCE]: getUniqueScopes(openIdScope, authScopes, ...extraScopes) };
   }
 
-  let requestedScopes: Record<string, string> = {
+  const requestedScopes: Record<string, string> = {
     [DEFAULT_AUDIENCE]: getUniqueScopes(openIdScope, ...extraScopes),
   };
 
