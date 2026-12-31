@@ -49,7 +49,7 @@ jobs:
         run: npm ci
 
       - name: Run cross-browser tests
-        uses: cypress-io/github-action@0e7f4b3b230a150d0d6fc4ab044a593e2c497601 # v7.4.11
+        uses: cypress-io/github-action@ff1bfba8c015f37c569bbd298653c288a1914cb6 # v7.4.12
         with:
           browser: ${{ matrix.browser }}
           start: npm run dev
