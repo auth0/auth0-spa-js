@@ -30,7 +30,11 @@ export const getUniqueScopes = (...scopes: (string | undefined)[]) => {
  * @param extraScopes Other scopes to accumulate such as offline_access
  * @returns {Record<string, string>} An object with all scopes that are going to be accumulated.
  */
-export const injectDefaultScopes = (authScopes: string | Record<string, string> | undefined, openIdScope: string, ...extraScopes: string[]): Record<string, string> => {
+export const injectDefaultScopes = (authScopes: string | Record<string, string> | undefined | null, openIdScope: string, ...extraScopes: string[]): Record<string, string> => {
+  if (authScopes === null) {
+    authScopes = undefined;
+  }
+
   if (typeof authScopes !== 'object') {
     return { [DEFAULT_AUDIENCE]: getUniqueScopes(openIdScope, authScopes, ...extraScopes) };
   }

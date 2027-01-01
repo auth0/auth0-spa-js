@@ -43,6 +43,16 @@ describe('injectDefaultScopes', () => {
     });
   });
 
+  describe('when authScopes is null', () => {
+    it('treats it like an unset scope', () => {
+      expect(
+        injectDefaultScopes(null as any, 'openId', 'offline_access'),
+      ).toMatchObject({
+        [DEFAULT_AUDIENCE]: 'openId offline_access',
+      });
+    });
+  });
+
   describe('when auth0Scopes is an object', () => {
     it('returns an object with audience:scope and default key', () => {
       const authScopes = {
