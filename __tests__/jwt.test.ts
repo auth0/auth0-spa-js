@@ -286,6 +286,20 @@ describe('jwt', () => {
       verify({ ...verifyOptions, id_token, now: Date.now() - 3600 * 1000 })
     ).not.toThrow();
   });
+  it('uses a default leeway of 60 seconds for exp', async () => {
+    const id_token = await createJWT(DEFAULT_PAYLOAD, {
+      expiresIn: '-30s'
+    });
+    expect(() => verify({ ...verifyOptions, id_token })).not.toThrow();
+  });
+  it('respects a leeway of 0 for exp', async () => {
+    const id_token = await createJWT(DEFAULT_PAYLOAD, {
+      expiresIn: '-30s'
+    });
+    expect(() => verify({ ...verifyOptions, id_token, leeway: 0 })).toThrow(
+      `Expiration Time (exp) claim error in the ID token`
+    );
+  });
   it('validates nbf', async () => {
     const id_token = await createJWT(DEFAULT_PAYLOAD, {
       notBefore: '1h'

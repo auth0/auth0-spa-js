@@ -250,7 +250,7 @@ export interface Auth0ClientOptions {
   /**
    * The value in seconds used to account for clock skew in JWT expirations.
    * Typically, this value is no more than a minute or two at maximum.
-   * Defaults to 60s.
+   * Defaults to 60s. Set to `0` to allow no clock skew.
    */
   leeway?: number;
 

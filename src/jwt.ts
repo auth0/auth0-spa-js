@@ -158,7 +158,7 @@ export const verify = (options: JWTVerifyOptions) => {
     );
   }
 
-  const leeway = options.leeway || 60;
+  const leeway = options.leeway ?? 60;
   const now = new Date(options.now || Date.now());
   const expDate = new Date(0);
 
