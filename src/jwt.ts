@@ -79,7 +79,7 @@ export const verify = (options: JWTVerifyOptions) => {
     );
   }
 
-  if (!decoded.user.sub) {
+  if (typeof decoded.user.sub !== 'string' || !decoded.user.sub) {
     throw new Error(
       'Subject (sub) claim must be a string present in the ID token'
     );

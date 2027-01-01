@@ -250,6 +250,12 @@ describe('jwt', () => {
       'Subject (sub) claim must be a string present in the ID token'
     );
   });
+  it('validates `sub` is a string', async () => {
+    const id_token = await createJWT({ ...DEFAULT_PAYLOAD, sub: 123 });
+    expect(() => verify({ ...verifyOptions, id_token })).toThrow(
+      'Subject (sub) claim must be a string present in the ID token'
+    );
+  });
   it('validates aud is present', async () => {
     const id_token = await createJWT(DEFAULT_PAYLOAD, { audience: '' });
     expect(() => verify({ ...verifyOptions, id_token })).toThrow(
