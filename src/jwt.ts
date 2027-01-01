@@ -180,10 +180,14 @@ export const verify = (options: JWTVerifyOptions) => {
     }
   }
 
-  if (decoded.claims.auth_time != null && isNumber(decoded.claims.auth_time)) {
+  if (
+    options.max_age != null &&
+    decoded.claims.auth_time != null &&
+    isNumber(decoded.claims.auth_time)
+  ) {
     const authTimeDate = new Date(0);
     authTimeDate.setUTCSeconds(
-      parseInt(decoded.claims.auth_time) + (options.max_age as number) + leeway
+      parseInt(decoded.claims.auth_time) + options.max_age + leeway
     );
 
     if (now > authTimeDate) {

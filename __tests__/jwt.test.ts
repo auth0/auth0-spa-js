@@ -445,6 +445,17 @@ describe('jwt', () => {
     ).not.toThrow();
   });
 
+  it('does not check auth_time when max_age is not set', async () => {
+    const longAgo = Math.floor(now / 1000) - 365 * 24 * 60 * 60;
+
+    const id_token = await createJWT({
+      ...DEFAULT_PAYLOAD,
+      auth_time: longAgo
+    });
+
+    expect(() => verify({ ...verifyOptions, id_token })).not.toThrow();
+  });
+
   it('validate org_id is present when organization id is provided', async () => {
     const id_token = await createJWT({ ...DEFAULT_PAYLOAD });
 
