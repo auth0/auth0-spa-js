@@ -11,10 +11,10 @@ const dedupe = (arr: string[]) => Array.from(new Set(arr));
 /**
  * Returns a string of unique scopes by removing duplicates and unnecessary whitespace.
  *
- * @param {...(string | undefined)[]} scopes - A list of scope strings or undefined values.
+ * @param {...(string | undefined | null)[]} scopes - A list of scope strings, undefined or null values.
  * @returns {string} A string containing unique scopes separated by a single space.
  */
-export const getUniqueScopes = (...scopes: (string | undefined)[]) => {
+export const getUniqueScopes = (...scopes: (string | undefined | null)[]) => {
   return dedupe(scopes.filter(Boolean).join(' ').trim().split(/\s+/)).join(' ');
 };
 
@@ -31,12 +31,12 @@ export const getUniqueScopes = (...scopes: (string | undefined)[]) => {
  * @returns {Record<string, string>} An object with all scopes that are going to be accumulated.
  */
 export const injectDefaultScopes = (authScopes: string | Record<string, string> | undefined | null, openIdScope: string, ...extraScopes: string[]): Record<string, string> => {
-  if (authScopes === null) {
-    authScopes = undefined;
-  }
-
   if (typeof authScopes !== 'object') {
     return { [DEFAULT_AUDIENCE]: getUniqueScopes(openIdScope, authScopes, ...extraScopes) };
+  }
+
+  if (authScopes === null) {
+    return { [DEFAULT_AUDIENCE]: getUniqueScopes(openIdScope, ...extraScopes) };
   }
 
   let requestedScopes: Record<string, string> = {

@@ -46,7 +46,7 @@ describe('injectDefaultScopes', () => {
   describe('when authScopes is null', () => {
     it('treats it like an unset scope', () => {
       expect(
-        injectDefaultScopes(null as any, 'openId', 'offline_access'),
+        injectDefaultScopes(null, 'openId', 'offline_access'),
       ).toMatchObject({
         [DEFAULT_AUDIENCE]: 'openId offline_access',
       });
